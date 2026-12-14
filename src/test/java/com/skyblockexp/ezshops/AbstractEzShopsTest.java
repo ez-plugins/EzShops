@@ -68,6 +68,9 @@ public abstract class AbstractEzShopsTest {
                 description = new PluginDescriptionFile(is);
             }
             File dataFolder = Files.createTempDirectory("test-plugin-" + description.getName()).toFile();
+            // Keep tests off real databases: the bundled default storage type is jaloquent (MySQL).
+            Files.writeString(new File(dataFolder, "config.yml").toPath(),
+                    "player-shops:\n  storage:\n    type: yaml\n");
             @SuppressWarnings("unchecked")
             T plugin = (T) getUnsafe().allocateInstance(pluginClass);
             plugin.init(server, description, dataFolder, new File(""),
