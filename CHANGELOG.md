@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Subcategories** — a category can now set `parent: <categoryId>` to nest inside another category. Subcategories are hidden from the main menu, shown as icons (at their `slot`) inside the parent's menu, and the Back button returns to the parent. Invalid parents (unknown, self, circular, deeper than 8 levels) are logged and fall back to the main menu. See `docs/shops/subcategories.md`.
+
 ## [2.5.9] - 2026-07-07
 
 ### Added

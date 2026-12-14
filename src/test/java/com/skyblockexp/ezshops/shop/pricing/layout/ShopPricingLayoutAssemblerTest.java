@@ -101,6 +101,52 @@ class ShopPricingLayoutAssemblerTest {
         assertEquals(Material.STONE, category.items().get(0).material());
     }
 
+    @Test
+    void subcategory_is_hidden_from_main_menu_and_listed_under_its_parent() {
+        ShopPricingLayoutAssembler assembler = newAssembler();
+
+        YamlConfiguration root = new YamlConfiguration();
+        root.set("main-menu.size", 27);
+        root.set("categories.main.name", "Main Shop");
+        root.set("categories.main.slot", 4);
+        root.set("categories.blocks.name", "Block Shop");
+        root.set("categories.blocks.parent", "main");
+        root.set("categories.blocks.slot", 40);
+        root.set("categories.blocks.items.stone.slot", 10);
+        root.set("categories.blocks.items.stone.material", "STONE");
+
+        ShopMenuLayout layout = assembler.loadMenuLayout(root, Map.of(), new LinkedHashMap<>(), "test-source",
+                simpleItemParser());
+
+        assertEquals(2, layout.categories().size());
+        assertEquals(1, layout.topLevelCategories().size());
+        assertEquals("main", layout.topLevelCategories().get(0).id());
+
+        List<ShopMenuLayout.Category> children = layout.childCategories("MAIN");
+        assertEquals(1, children.size());
+        assertEquals("blocks", children.get(0).id());
+        assertEquals("main", children.get(0).parentId());
+        // slot is relative to the parent menu, so it is not clamped to the 27-slot main menu
+        assertEquals(40, children.get(0).slot());
+        assertTrue(layout.childCategories("blocks").isEmpty());
+    }
+
+    @Test
+    void invalid_parent_makes_category_top_level() {
+        ShopPricingLayoutAssembler assembler = newAssembler();
+
+        YamlConfiguration root = new YamlConfiguration();
+        root.set("categories.orphan.parent", "does-not-exist");
+        root.set("categories.selfish.parent", "selfish");
+
+        ShopMenuLayout layout = assembler.loadMenuLayout(root, Map.of(), new LinkedHashMap<>(), "test-source",
+                simpleItemParser());
+
+        assertEquals(2, layout.topLevelCategories().size());
+        assertFalse(layout.categories().get(0).hasParent());
+        assertFalse(layout.categories().get(1).hasParent());
+    }
+
     private static ShopPricingLayoutAssembler newAssembler() {
         Logger logger = Logger.getLogger("ShopPricingLayoutAssemblerTest");
         return new ShopPricingLayoutAssembler(logger, new ShopPricingLayoutSupport(logger), new ShopPricingValueParsers(logger));

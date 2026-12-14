@@ -96,7 +96,7 @@ public class ShopInventoryComposer {
 
         applyFill(inventory, layout.mainFill());
 
-        List<ShopMenuLayout.Category> categories = layout.categories();
+        List<ShopMenuLayout.Category> categories = layout.topLevelCategories();
         if (categories.isEmpty()) {
             inventory.setItem(Math.min(13, inventory.getSize() - 1),
                     createPlaceholderItem(Material.BARRIER, mainMenuMessages.emptyTitle(),
@@ -247,8 +247,9 @@ public class ShopInventoryComposer {
         }
 
         ShopMenuLayout layout = pricingManager.getMenuLayout();
+        List<ShopMenuLayout.Category> subcategories = layout.childCategories(category.id());
         CategoryShopMenuHolder holder = new CategoryShopMenuHolder(player.getUniqueId(), category,
-                layout.defaultCategoryButtons());
+                layout.defaultCategoryButtons(), subcategories);
         Inventory inventory = Bukkit.createInventory(holder, category.menuSize(), category.menuTitle());
         holder.setInventory(inventory);
 
@@ -287,7 +288,7 @@ public class ShopInventoryComposer {
         int pageNumber = normalizedPage + 1; // explicit page numbers are 1-based
         List<Integer> itemSlots = holder.itemSlots();
 
-        if (allItems.isEmpty()) {
+        if (allItems.isEmpty() && subcategories.isEmpty()) {
             inventory.setItem(Math.min(13, inventory.getSize() - 1),
                     createPlaceholderItem(Material.BARRIER, categoryMenuMessages.emptyTitle(),
                             categoryMenuMessages.emptyLore()));
@@ -391,6 +392,8 @@ public class ShopInventoryComposer {
             }
         }
 
+        placeSubcategoryIcons(inventory, category, subcategories);
+
         placeButtons(inventory, category.buttons(), layout.defaultCategoryButtons(),
                 Map.of("{category}", category.displayName()));
 
@@ -455,6 +458,23 @@ public class ShopInventoryComposer {
 
         player.openInventory(inventory);
         placeInventoryMarker(inventory);
+    }
+
+    private void placeSubcategoryIcons(Inventory inventory, ShopMenuLayout.Category parent,
+            List<ShopMenuLayout.Category> subcategories) {
+        for (ShopMenuLayout.Category child : subcategories) {
+            if (child.slot() < 0 || child.slot() >= inventory.getSize()) {
+                plugin.getLogger().warning("Subcategory '" + child.id() + "' has an invalid slot " + child.slot()
+                        + " for the menu of category '" + parent.id() + "'.");
+                continue;
+            }
+            ItemStack icon = createItem(child.icon(), createCategoryPlaceholders(child));
+            if (icon == null) {
+                continue;
+            }
+            setPersistent(icon, categoryKey, child.id());
+            inventory.setItem(child.slot(), icon);
+        }
     }
 
     private void placeInventoryMarker(Inventory inventory) {

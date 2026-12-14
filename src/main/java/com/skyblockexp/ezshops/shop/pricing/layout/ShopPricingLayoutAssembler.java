@@ -101,9 +101,10 @@ public final class ShopPricingLayoutAssembler {
     public ShopMenuLayout rebuildMenuLayoutFromTemplates(Map<String, ShopRotationDefinition> rotationDefinitions,
             Map<String, String> activeRotationOptions) {
         List<ShopMenuLayout.Category> categories = new ArrayList<>(categoryTemplates.size());
+        Map<String, String> resolvedParents = ShopCategoryHierarchy.resolveParents(categoryTemplates, logger);
         for (ShopPricingCategoryTemplate template : categoryTemplates) {
             ShopMenuLayout.Category category = buildCategoryFromTemplate(template, rotationDefinitions,
-                    activeRotationOptions);
+                    activeRotationOptions, resolvedParents.get(template.id().toLowerCase(java.util.Locale.ROOT)));
             if (category != null) {
                 categories.add(category);
             }
@@ -124,7 +125,15 @@ public final class ShopPricingLayoutAssembler {
         ShopMenuLayout.ItemDecoration icon = layoutSupport.parseDecoration(section.getConfigurationSection("icon"),
                 new ShopMenuLayout.ItemDecoration(Material.CHEST, 1, displayName, List.of()), loadedSourceInfo);
 
-        int slot = layoutSupport.clampSlot(section.getInt("slot", 0), mainMenuSize);
+        String parentId = section.getString("parent", null);
+        if (parentId != null && parentId.isBlank()) {
+            parentId = null;
+        }
+        // A subcategory's slot is a position inside its parent's menu, which is validated when that menu is
+        // rendered; only top-level categories are clamped to the main menu size.
+        int slot = parentId == null
+                ? layoutSupport.clampSlot(section.getInt("slot", 0), mainMenuSize)
+                : Math.max(0, section.getInt("slot", 0));
         ConfigurationSection menuSection = section.getConfigurationSection("menu");
         boolean preserveLastRow = menuSection != null ? menuSection.getBoolean("preserve-last-row", true) : true;
         String menuTitle = layoutSupport.colorize(menuSection != null ? menuSection.getString("title", displayName) : displayName);
@@ -142,7 +151,7 @@ public final class ShopPricingLayoutAssembler {
             List<ShopMenuLayout.Item> items = parseStaticItems(categoryId, section, menuSize, itemParser);
             String command = section.getString("command", null);
             return new ShopPricingCategoryTemplate(categoryId, displayName, icon, slot, menuTitle, menuSize, menuFill,
-                    categoryButtons, preserveLastRow, items, null, command);
+                    categoryButtons, preserveLastRow, items, null, command, parentId);
         }
 
         ShopRotationDefinition definition = rotationDefinitions.get(rotationGroupId);
@@ -151,7 +160,7 @@ public final class ShopPricingLayoutAssembler {
             List<ShopMenuLayout.Item> items = parseStaticItems(categoryId, section, menuSize, itemParser);
             String command = section.getString("command", null);
             return new ShopPricingCategoryTemplate(categoryId, displayName, icon, slot, menuTitle, menuSize, menuFill,
-                    categoryButtons, preserveLastRow, items, null, command);
+                    categoryButtons, preserveLastRow, items, null, command, parentId);
         }
 
         ConfigurationSection rotationDefaultsSection = section.getConfigurationSection("rotation-defaults");
@@ -197,7 +206,7 @@ public final class ShopPricingLayoutAssembler {
         ShopPricingRotationBinding rotation =
                 new ShopPricingRotationBinding(rotationGroupId, defaultIcon, defaultMenuTitle, optionItems);
         return new ShopPricingCategoryTemplate(categoryId, displayName, icon, slot, menuTitle, menuSize, menuFill,
-                categoryButtons, preserveLastRow, List.of(), rotation, section.getString("command", null));
+                categoryButtons, preserveLastRow, List.of(), rotation, section.getString("command", null), parentId);
     }
 
     private List<ShopMenuLayout.Item> parseStaticItems(String categoryId, ConfigurationSection section, int menuSize,
@@ -226,14 +235,14 @@ public final class ShopPricingLayoutAssembler {
 
     private ShopMenuLayout.Category buildCategoryFromTemplate(ShopPricingCategoryTemplate template,
             Map<String, ShopRotationDefinition> rotationDefinitions,
-            Map<String, String> activeRotationOptions) {
+            Map<String, String> activeRotationOptions, String parentId) {
         if (template == null) {
             return null;
         }
         if (!template.isRotating()) {
             return new ShopMenuLayout.Category(template.id(), template.displayName(), template.icon(), template.slot(),
                     template.menuTitle(), template.menuSize(), template.menuFill(), template.buttons(),
-                    template.preserveLastRow(), template.staticItems(), null, template.command());
+                    template.preserveLastRow(), template.staticItems(), null, template.command(), parentId);
         }
 
         ShopPricingRotationBinding binding = template.rotation();
@@ -243,7 +252,7 @@ public final class ShopPricingLayoutAssembler {
                     + template.id() + "'.");
             return new ShopMenuLayout.Category(template.id(), template.displayName(), template.icon(), template.slot(),
                     template.menuTitle(), template.menuSize(), template.menuFill(), template.buttons(),
-                    template.preserveLastRow(), List.of(), null, template.command());
+                    template.preserveLastRow(), List.of(), null, template.command(), parentId);
         }
 
         String optionId = activeRotationOptions.getOrDefault(definition.id(), definition.defaultOptionId());
@@ -278,7 +287,7 @@ public final class ShopPricingLayoutAssembler {
                 new ShopMenuLayout.CategoryRotation(definition.id(), optionId);
         return new ShopMenuLayout.Category(template.id(), template.displayName(), icon, template.slot(), menuTitle,
                 template.menuSize(), template.menuFill(), template.buttons(), template.preserveLastRow(), items,
-                rotationState, template.command());
+                rotationState, template.command(), parentId);
     }
 
     @FunctionalInterface
