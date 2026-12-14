@@ -118,4 +118,31 @@ public class JaloquentTransactionRepositoryIT {
 
         assertDoesNotThrow(() -> new JaloquentTransactionRepository(config));
     }
+
+    @Test
+    public void recordsRepeatedTransactionsForSamePlayer() throws Exception {
+        Map<String, String> config = new HashMap<>();
+        String url = "jdbc:h2:mem:ezshops_repeat;MODE=MySQL;DB_CLOSE_DELAY=-1";
+        config.put("url", url);
+        config.put("username", "sa");
+        config.put("password", "");
+        config.put("table-prefix", "ez_");
+        JaloquentTransactionRepository repo = new JaloquentTransactionRepository(config);
+        UUID player = UUID.randomUUID();
+
+        repo.record(new TransactionRecord(1000L, TransactionRecord.Type.SALE, player, "yaml", 10, 5.0));
+        repo.record(new TransactionRecord(2000L, TransactionRecord.Type.SALE, player, "yaml", 20, 7.5));
+
+        try (Connection c = DriverManager.getConnection(url, "sa", "")) {
+            ResultSet rs = c.prepareStatement("SELECT COUNT(*), SUM(quantity) FROM ez_shop_transactions").executeQuery();
+            rs.next();
+            assertEquals(2, rs.getInt(1));
+            assertEquals(30, rs.getInt(2));
+            rs = c.prepareStatement("SELECT first_seen, last_seen FROM ez_players").executeQuery();
+            assertTrue(rs.next());
+            assertEquals(1000L, rs.getLong("first_seen"));
+            assertEquals(2000L, rs.getLong("last_seen"));
+            assertFalse(rs.next(), "player row must be created only once");
+        }
+    }
 }

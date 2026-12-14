@@ -2,6 +2,7 @@ package com.skyblockexp.ezshops.database.jaloquent;
 
 import com.github.ezframework.jaloquent.model.ModelFactory;
 import com.github.ezframework.jaloquent.model.ModelRepository;
+import com.github.ezframework.jaloquent.model.TableRegistry;
 import com.github.ezframework.jaloquent.store.sql.DataSourceJdbcStore;
 import com.github.ezframework.jaloquent.store.sql.DriverManagerDataSource;
 import com.skyblockexp.ezshops.model.ShopTransaction;
@@ -22,6 +23,8 @@ public final class JaloquentTransactionRepository implements TransactionReposito
     private final ModelRepository<TransactionModel> txRepo;
     private final ModelRepository<PlayerModel> playerRepo;
     private final String table;
+    private final Map<String, String> config;
+    private boolean migrated;
 
     public JaloquentTransactionRepository(Map<String, String> config) throws Exception {
         String url = config.get("url");
@@ -35,6 +38,11 @@ public final class JaloquentTransactionRepository implements TransactionReposito
         String pass = config.getOrDefault("password", "");
         String tablePrefix = config.getOrDefault("table-prefix", "ez_");
         this.table = tablePrefix + "shop_transactions";
+
+        // Register the tables (and create them on first use) so ModelRepository uses the SQL path
+        // (otherwise DataSourceJdbcStore rejects every call as an unsupported flat-map operation).
+        this.config = Map.copyOf(config);
+        registerTables(tablePrefix);
 
         DriverManagerDataSource ds = new DriverManagerDataSource(url, user, pass);
         DataSourceJdbcStore store = new DataSourceJdbcStore(ds);
@@ -55,8 +63,31 @@ public final class JaloquentTransactionRepository implements TransactionReposito
         this.playerRepo = new ModelRepository<>(store, tablePrefix + "players", playerFactory);
     }
 
+    private static void registerTables(String tablePrefix) {
+        Map<String, String> txCols = new HashMap<>();
+        txCols.put("id", "INT AUTO_INCREMENT PRIMARY KEY");
+        txCols.put("occurred_at", "BIGINT");
+        txCols.put("type", "VARCHAR(10)");
+        txCols.put("player_uuid", "VARCHAR(36)");
+        txCols.put("item_yaml", "MEDIUMTEXT");
+        txCols.put("quantity", "INT");
+        txCols.put("total", "DOUBLE");
+        TableRegistry.register(tablePrefix + "shop_transactions", tablePrefix + "shop_transactions", txCols);
+
+        Map<String, String> playerCols = new HashMap<>();
+        playerCols.put("id", "VARCHAR(36) PRIMARY KEY");
+        playerCols.put("first_seen", "BIGINT");
+        playerCols.put("last_seen", "BIGINT");
+        TableRegistry.register(tablePrefix + "players", tablePrefix + "players", playerCols);
+    }
+
     @Override
     public synchronized void record(TransactionRecord record) throws Exception {
+        if (!migrated) {
+            // Lazy so that constructing the repository never opens a connection.
+            SqlMigrationRunner.applyMigrations(config);
+            migrated = true;
+        }
         txRepo.transaction(() -> {
             // ensure player exists
             if (record.getPlayer() != null) {
