@@ -5,6 +5,7 @@ import com.skyblockexp.ezshops.event.ShopSaleEvent;
 import com.skyblockexp.ezshops.repository.transaction.TransactionRecord;
 import com.skyblockexp.ezshops.repository.transaction.TransactionRepository;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
@@ -19,11 +20,21 @@ public final class ShopTransactionPersistenceListener implements Listener {
         this.repository = repository;
     }
 
+    /** Records the item type only; the traded quantity is stored in the record's amount. */
+    private static ItemStack singleItem(ItemStack item) {
+        if (item == null) {
+            return null;
+        }
+        ItemStack copy = item.clone();
+        copy.setAmount(1);
+        return copy;
+    }
+
     @EventHandler
     public void onSale(ShopSaleEvent ev) {
         try {
             YamlConfiguration c = new YamlConfiguration();
-            c.set("item", ev.getItem());
+            c.set("item", singleItem(ev.getItem()));
             String yaml = c.saveToString();
             TransactionRecord rec = new TransactionRecord(System.currentTimeMillis(), TransactionRecord.Type.SALE,
                     ev.getPlayer() != null ? ev.getPlayer().getUniqueId() : null,
@@ -38,7 +49,7 @@ public final class ShopTransactionPersistenceListener implements Listener {
     public void onPurchase(ShopPurchaseEvent ev) {
         try {
             YamlConfiguration c = new YamlConfiguration();
-            c.set("item", ev.getItem());
+            c.set("item", singleItem(ev.getItem()));
             String yaml = c.saveToString();
             TransactionRecord rec = new TransactionRecord(System.currentTimeMillis(), TransactionRecord.Type.PURCHASE,
                     ev.getPlayer() != null ? ev.getPlayer().getUniqueId() : null,

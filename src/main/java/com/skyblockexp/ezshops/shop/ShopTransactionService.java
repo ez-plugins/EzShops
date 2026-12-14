@@ -309,6 +309,7 @@ public class ShopTransactionService {
         recordSolds(player, amount);
         pricingManager.handleSale(material, amount);
         doTreasurySplit(player, totalGain);
+        publishSaleEvent(player, material, amount, totalGain);
         ShopTransactionResult result = ShopTransactionResult.success(successMessages.sale(amount,
                 ChatColor.AQUA + friendlyMaterialName(material), formatCurrency(totalGain)));
         return result;
@@ -366,6 +367,12 @@ public class ShopTransactionService {
         org.bukkit.configuration.file.YamlConfiguration config = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(dataFile);
         String today = java.time.LocalDate.now().toString();
         return config.getLong(today, 0L);
+    }
+
+    /** Fires a {@link com.skyblockexp.ezshops.event.ShopSaleEvent} so transactions are persisted and observable. */
+    private void publishSaleEvent(Player player, Material material, int amount, double total) {
+        org.bukkit.Bukkit.getPluginManager().callEvent(new com.skyblockexp.ezshops.event.ShopSaleEvent(
+                player, new ItemStack(material, 1), amount, total));
     }
 
     private void recordSolds(Player player, int amount) {
@@ -450,6 +457,7 @@ public class ShopTransactionService {
         recordSolds(player, amount);
         pricingManager.handleSale(material, amount);
         doTreasurySplit(player, totalGain);
+        publishSaleEvent(player, material, amount, totalGain);
         return ShopTransactionResult.success(successMessages.sale(amount,
                 ChatColor.AQUA + friendlyMaterialName(material), formatCurrency(totalGain)));
     }
@@ -536,6 +544,7 @@ public class ShopTransactionService {
 
         PlayerInventory inventory = player.getInventory();
         Map<Material, Integer> soldAmounts = new EnumMap<>(Material.class);
+        Map<Material, Double> rawTotals = new EnumMap<>(Material.class);
         double totalGain = 0.0D;
 
         for (ItemStack stack : inventory.getStorageContents()) {
@@ -565,7 +574,9 @@ public class ShopTransactionService {
 
             soldAmounts.merge(material, amount, Integer::sum);
             // use estimator so progressive dynamic pricing is accounted for per material
-            totalGain += pricingManager.estimateBulkTotal(material, amount, com.skyblockexp.ezshops.gui.shop.ShopTransactionType.SELL);
+            double stackTotal = pricingManager.estimateBulkTotal(material, amount, com.skyblockexp.ezshops.gui.shop.ShopTransactionType.SELL);
+            totalGain += stackTotal;
+            rawTotals.merge(material, stackTotal, Double::sum);
         }
 
         if (soldAmounts.isEmpty()) {
@@ -586,6 +597,7 @@ public class ShopTransactionService {
             }
         }
 
+        final double rawTotal = totalGain;
         totalGain = EconomyUtils.normalizeCurrency(totalGain);
         totalGain *= getSellPriceMultiplier(player);
         totalGain *= getTeamSellMultiplier(player);
@@ -613,6 +625,11 @@ public class ShopTransactionService {
         long totalSold = soldAmounts.values().stream().mapToLong(Integer::longValue).sum();
         recordSolds(player, (int) totalSold);
         doTreasurySplit(player, totalGain);
+        final double scale = rawTotal > 0 ? totalGain / rawTotal : 0.0D;
+        for (Map.Entry<Material, Integer> entry : soldAmounts.entrySet()) {
+            double share = rawTotals.getOrDefault(entry.getKey(), 0.0D) * scale;
+            publishSaleEvent(player, entry.getKey(), entry.getValue(), share);
+        }
 
         String soldItems = formatSoldInventorySummary(soldAmounts);
         return ShopTransactionResult.success(successMessages.sellInventory(soldItems, formatCurrency(totalGain)));
