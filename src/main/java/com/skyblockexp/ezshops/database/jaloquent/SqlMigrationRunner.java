@@ -19,7 +19,8 @@ public final class SqlMigrationRunner {
 
     private static final String[] SCRIPTS = new String[] {
             "db/migrations/V1__create_player_shops.sql",
-            "db/migrations/V1__create_shop_transactions.sql"
+            "db/migrations/V1__create_shop_transactions.sql",
+            "db/migrations/V2__create_players.sql"
     };
 
     private SqlMigrationRunner() {}

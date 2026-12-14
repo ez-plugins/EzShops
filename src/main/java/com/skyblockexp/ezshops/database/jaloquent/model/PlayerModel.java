@@ -30,6 +30,7 @@ public final class PlayerModel extends Model {
 
     @Override
     public void fromMap(Map<String, Object> map) {
+        if (map.containsKey("id") && map.get("id") != null) setId(String.valueOf(map.get("id")));
         if (map.containsKey("uuid") && map.get("uuid") != null) setId(String.valueOf(map.get("uuid")));
         fill(map);
     }
