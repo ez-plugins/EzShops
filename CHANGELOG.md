@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.10] - 2026-12-14
+
+### Added
+- **Complete Chinese translation** — `messages_zh.yml` now covers every key in `messages_en.yml` (reload and stock-admin commands, player shop messages and setup menu, categories, stock market GUI, daily rotations, setup-shops GUI). Tests ensure zh stays complete. (#81)
+- **Minecraft 26.4 smoke test** — CI now boots a real Paper 26.4 (Java 25) server with EzShops. README documents the supported range (1.21.4 through 26.4) and the Java 25 requirement for 26.x servers.
+
+### Fixed
+- **Startup crash without an economy provider** — when Vault is installed but no `Economy` provider is registered, EzShops now logs a clear message and disables itself instead of throwing a `NullPointerException`. A partially shaded bStats (`LinkageError`) no longer breaks startup either. (#79)
+- **Message file defects** — removed duplicate `shop.common` keys (8 zh/nl strings were silently lost), un-nested `shop.shop.rotations`, changed `see-all.lore` to the `line1`/`line2` map the stock GUI reads, added missing stock-GUI keys to nl/zh, moved stray player-shop keys in `messages_nl.yml` back out of `hooks:` (invalid YAML), and removed a duplicate `messages:` key in `messages_es.yml`. (#80)
+- **`/sellinventory`, `/sell` quick sell and direct sells missing from transaction history** — these paths now fire `ShopSaleEvent` (one per material for `/sellinventory`), so they are recorded and visible to third-party listeners. The stored `item` now has amount 1; the traded quantity is in `amount`. (#89)
+- **SQL transaction repository failing on every sale** — `DataSourceJdbcStore does not support flat-map operations` / `Failed to find model`. The Jaloquent transaction repository now registers its tables, creates the schema on first use, and uses the `id` primary key Jaloquent expects for `<prefix>players`. (#84)
+
+### Changed
+- **Transaction persistence errors** are logged as a single warning instead of printing a stack trace.
+- **Tests** run with YAML storage by default so they no longer try to reach a MySQL server.
+
+### Upgrade notes
+- The `<prefix>players` table now uses an `id` primary key instead of `uuid`. It was never created by earlier versions, so no migration is needed; if you created it manually, drop it and let EzShops recreate it.
+- Existing `transactions.yml` records keep their old `item` data; only new records store amount 1.
+
 ## [2.5.9] - 2026-07-07
 
 ### Added
