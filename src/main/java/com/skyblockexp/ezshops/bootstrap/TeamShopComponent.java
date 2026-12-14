@@ -46,19 +46,54 @@ public final class TeamShopComponent implements PluginComponent {
 
         if (!cfgEnabled) {
             plugin.getLogger().info("[EzShops] teams-integration is disabled in config.yml - skipping.");
+            registerUnavailableCommand(plugin);
             return;
         }
 
+        if (!isTeamsApiAvailable()) {
+            // The team provider (e.g. Better Teams) may register its service after EzShops
+            // enables. Keep /teamshop answering and retry once all plugins have finished loading.
+            registerUnavailableCommand(plugin);
+            plugin.getServer().getScheduler().runTask(plugin, () -> retryEnable(plugin, cfg));
+            return;
+        }
+
+        initialize(plugin, cfg);
+    }
+
+    private void retryEnable(EzShopsPlugin plugin, ConfigurationSection cfg) {
+        if (enabled) {
+            return;
+        }
+        if (!isTeamsApiAvailable()) {
+            plugin.getLogger().info("[EzShops] TeamsAPI service not available - team shop features disabled.");
+            return;
+        }
+        initialize(plugin, cfg);
+    }
+
+    private static boolean isTeamsApiAvailable() {
         try {
-            if (!TeamsAPI.isAvailable()) {
-                plugin.getLogger().info("[EzShops] TeamsAPI not found - team shop features disabled.");
-                return;
-            }
+            return TeamsAPI.isAvailable();
         } catch (NoClassDefFoundError ignored) {
-            plugin.getLogger().info("[EzShops] TeamsAPI not found - team shop features disabled.");
+            return false;
+        }
+    }
+
+    private void registerUnavailableCommand(EzShopsPlugin plugin) {
+        PluginCommand pluginCommand = plugin.getCommand("teamshop");
+        if (pluginCommand == null) {
             return;
         }
+        pluginCommand.setExecutor((sender, command, label, args) -> {
+            sender.sendMessage(org.bukkit.ChatColor.RED
+                    + "Team shop is unavailable: no TeamsAPI team provider is active on this server.");
+            return true;
+        });
+        pluginCommand.setTabCompleter(null);
+    }
 
+    private void initialize(EzShopsPlugin plugin, ConfigurationSection cfg) {
         try {
             teamsIntegration  = new TeamsIntegration(cfg);
             teamStockManager  = new TeamStockManager(plugin.getDataFolder());
