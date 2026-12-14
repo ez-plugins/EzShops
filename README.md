@@ -28,8 +28,8 @@
 ---
 
 ## 📦 Requirements
-- Java 21 or higher ([Adoptium](https://adoptium.net/))
-- Paper / Purpur / Folia 1.21.4+
+- Java 21 or higher ([Adoptium](https://adoptium.net/)); Java 25 for Minecraft 26.x servers
+- Paper / Purpur / Folia 1.21.4 and newer (smoke-tested up to Paper 26.4)
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) + a compatible economy plugin
 - *(Optional)* [TeamsAPI ≥ 1.4.1](https://modrinth.com/plugin/teams-api) for team shop features
 
