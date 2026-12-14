@@ -3,6 +3,7 @@ package com.skyblockexp.ezshops.bootstrap;
 import com.skyblockexp.ezshops.EzShopsPlugin;
 import com.skyblockexp.ezshops.api.EzShopsAPI;
 import com.skyblockexp.ezshops.boost.SellPriceBoostEffect;
+import com.skyblockexp.ezshops.common.SchedulerAdapter;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -83,12 +84,31 @@ public final class EzShopsBootstrap {
     }
 
     public void start() {
+        if (setupEconomy()) {
+            completeStart();
+            return;
+        }
+        // Economy plugins may register their Vault provider after EzShops enables (load order is
+        // only guaranteed for declared dependencies). Retry once on the first server tick, when
+        // every plugin has finished enabling, before giving up.
+        plugin.getLogger().warning("Vault economy provider not registered yet; retrying after server startup.");
+        SchedulerAdapter.runTask(plugin, this::startWhenEconomyAvailable);
+    }
+
+    private void startWhenEconomyAvailable() {
+        if (!plugin.isEnabled()) {
+            return;
+        }
         if (!setupEconomy()) {
-            plugin.getLogger().severe("Vault economy provider not found; disabling EzShops.");
+            plugin.getLogger().severe("Vault economy provider not found; disabling EzShops. "
+                    + "Install an economy plugin (e.g. EssentialsX, EzEconomy) that supports Vault.");
             plugin.getServer().getPluginManager().disablePlugin(plugin);
             return;
         }
+        completeStart();
+    }
 
+    private void completeStart() {
         saveDefaultResources();
         plugin.saveDefaultConfig();
 
