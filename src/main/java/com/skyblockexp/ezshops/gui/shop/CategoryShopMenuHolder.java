@@ -17,12 +17,20 @@ public final class CategoryShopMenuHolder extends AbstractShopMenuHolder {
     private final int previousSlot;
     private final int nextSlot;
     private final Map<Integer, ShopMenuLayout.Item> slotEntries = new HashMap<>();
+    private final List<ShopMenuLayout.Category> subcategories;
     private int page;
 
     public CategoryShopMenuHolder(UUID owner, ShopMenuLayout.Category category,
             List<ShopMenuLayout.ConfigurableButton> globalDefaultButtons) {
+        this(owner, category, globalDefaultButtons, List.of());
+    }
+
+    public CategoryShopMenuHolder(UUID owner, ShopMenuLayout.Category category,
+            List<ShopMenuLayout.ConfigurableButton> globalDefaultButtons,
+            List<ShopMenuLayout.Category> subcategories) {
         super(owner);
         this.category = category;
+        this.subcategories = subcategories == null ? List.of() : List.copyOf(subcategories);
 
         int inventorySize = Math.max(0, category.menuSize());
         boolean preserveLastRow = category.preserveLastRow();
@@ -48,6 +56,10 @@ public final class CategoryShopMenuHolder extends AbstractShopMenuHolder {
         for (ShopMenuLayout.ConfigurableButton b : merged.values()) {
             buttonSlots.add(b.slot());
         }
+        // Subcategory icons occupy their configured slot on every page, so items never use it.
+        for (ShopMenuLayout.Category child : this.subcategories) {
+            buttonSlots.add(child.slot());
+        }
 
         List<Integer> computedSlots = new ArrayList<>();
         for (int slot = 0; slot < inventorySize; slot++) {
@@ -68,6 +80,23 @@ public final class CategoryShopMenuHolder extends AbstractShopMenuHolder {
 
     public ShopMenuLayout.Category category() {
         return category;
+    }
+
+    public List<ShopMenuLayout.Category> subcategories() {
+        return subcategories;
+    }
+
+    /** Returns the subcategory shown in this menu with the given id, or {@code null} when there is none. */
+    public ShopMenuLayout.Category findSubcategory(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (ShopMenuLayout.Category child : subcategories) {
+            if (child.id().equalsIgnoreCase(id)) {
+                return child;
+            }
+        }
+        return null;
     }
 
     public List<Integer> itemSlots() {

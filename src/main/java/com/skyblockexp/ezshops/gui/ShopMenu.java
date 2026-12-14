@@ -289,7 +289,8 @@ public class ShopMenu implements Listener {
         }
 
         if (ShopInventoryComposer.ACTION_BACK.equalsIgnoreCase(action)) {
-            com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, () -> openMainMenu((Player) event.getWhoClicked()));
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin,
+                    () -> openParentOrMainMenu(player, categoryHolder.category()));
             return;
         }
 
@@ -313,6 +314,7 @@ public class ShopMenu implements Listener {
 
         String itemId = CompatibilityUtil.get(container, itemKey, PersistentDataType.STRING);
         if (itemId == null) {
+            handleSubcategoryClick(player, categoryHolder, container);
             return;
         }
 
@@ -376,6 +378,28 @@ public class ShopMenu implements Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         pendingCustomInputs.remove(event.getPlayer().getUniqueId());
+    }
+
+    private void handleSubcategoryClick(Player player, CategoryShopMenuHolder holder,
+            PersistentDataContainer container) {
+        String childId = CompatibilityUtil.get(container, categoryKey, PersistentDataType.STRING);
+        ShopMenuLayout.Category child = holder.findSubcategory(childId);
+        if (child == null) {
+            return;
+        }
+        handleCategoryClick(player, child.id());
+    }
+
+    private void openParentOrMainMenu(Player player, ShopMenuLayout.Category category) {
+        if (category != null && category.hasParent()) {
+            java.util.Optional<ShopMenuLayout.Category> parent =
+                    pricingManager.getMenuLayout().findCategory(category.parentId());
+            if (parent.isPresent()) {
+                openCategory(player, parent.get());
+                return;
+            }
+        }
+        openMainMenu(player);
     }
 
     private void handleCategoryClick(Player player, String categoryId) {

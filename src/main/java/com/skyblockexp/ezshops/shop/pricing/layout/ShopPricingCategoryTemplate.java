@@ -21,11 +21,21 @@ public final class ShopPricingCategoryTemplate {
     private final List<ShopMenuLayout.Item> staticItems;
     private final ShopPricingRotationBinding rotation;
     private final String command;
+    private final String parentId;
 
     public ShopPricingCategoryTemplate(String id, String displayName, ShopMenuLayout.ItemDecoration icon, int slot,
             String menuTitle, int menuSize, ShopMenuLayout.ItemDecoration menuFill,
             List<ShopMenuLayout.ConfigurableButton> buttons, boolean preserveLastRow,
             List<ShopMenuLayout.Item> staticItems, ShopPricingRotationBinding rotation, String command) {
+        this(id, displayName, icon, slot, menuTitle, menuSize, menuFill, buttons, preserveLastRow, staticItems,
+                rotation, command, null);
+    }
+
+    public ShopPricingCategoryTemplate(String id, String displayName, ShopMenuLayout.ItemDecoration icon, int slot,
+            String menuTitle, int menuSize, ShopMenuLayout.ItemDecoration menuFill,
+            List<ShopMenuLayout.ConfigurableButton> buttons, boolean preserveLastRow,
+            List<ShopMenuLayout.Item> staticItems, ShopPricingRotationBinding rotation, String command,
+            String parentId) {
         this.id = Objects.requireNonNull(id, "id");
         this.displayName = Objects.requireNonNull(displayName, "displayName");
         this.icon = icon;
@@ -38,6 +48,12 @@ public final class ShopPricingCategoryTemplate {
         this.staticItems = staticItems == null ? List.of() : List.copyOf(staticItems);
         this.rotation = rotation;
         this.command = command;
+        this.parentId = parentId == null || parentId.isBlank() ? null : parentId.trim();
+    }
+
+    /** Configured parent category id, or {@code null}. Not yet validated against existing categories. */
+    public String parentId() {
+        return parentId;
     }
 
     public String id() {

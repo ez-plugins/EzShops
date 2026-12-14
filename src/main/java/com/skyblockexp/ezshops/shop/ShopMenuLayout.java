@@ -20,6 +20,8 @@ public final class ShopMenuLayout {
     private final List<ConfigurableButton> defaultCategoryButtons;
     private final List<ConfigurableButton> mainMenuButtons;
     private final List<Category> categories;
+    private final List<Category> topLevelCategories;
+    private final Map<String, List<Category>> childCategories;
 
     public ShopMenuLayout(String mainTitle, int mainSize, ItemDecoration mainFill,
             List<ConfigurableButton> defaultCategoryButtons, List<ConfigurableButton> mainMenuButtons,
@@ -30,6 +32,33 @@ public final class ShopMenuLayout {
         this.defaultCategoryButtons = defaultCategoryButtons == null ? List.of() : List.copyOf(defaultCategoryButtons);
         this.mainMenuButtons = mainMenuButtons == null ? List.of() : List.copyOf(mainMenuButtons);
         this.categories = List.copyOf(categories);
+        this.topLevelCategories = computeTopLevel(this.categories);
+        this.childCategories = computeChildren(this.categories);
+    }
+
+    private static List<Category> computeTopLevel(List<Category> all) {
+        List<Category> result = new java.util.ArrayList<>(all.size());
+        for (Category category : all) {
+            if (!category.hasParent()) {
+                result.add(category);
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    private static Map<String, List<Category>> computeChildren(List<Category> all) {
+        Map<String, List<Category>> grouped = new java.util.HashMap<>();
+        for (Category category : all) {
+            if (category.hasParent()) {
+                grouped.computeIfAbsent(category.parentId().toLowerCase(Locale.ROOT),
+                        key -> new java.util.ArrayList<>()).add(category);
+            }
+        }
+        Map<String, List<Category>> immutable = new java.util.HashMap<>(grouped.size());
+        for (Map.Entry<String, List<Category>> entry : grouped.entrySet()) {
+            immutable.put(entry.getKey(), List.copyOf(entry.getValue()));
+        }
+        return Collections.unmodifiableMap(immutable);
     }
 
     public static ShopMenuLayout empty() {
@@ -60,6 +89,32 @@ public final class ShopMenuLayout {
         return categories;
     }
 
+    /** Categories shown in the main menu, i.e. those without a parent category. */
+    public List<Category> topLevelCategories() {
+        return topLevelCategories;
+    }
+
+    /** Subcategories of the given category id (case-insensitive); empty when there are none. */
+    public List<Category> childCategories(String parentId) {
+        if (parentId == null) {
+            return List.of();
+        }
+        return childCategories.getOrDefault(parentId.toLowerCase(Locale.ROOT), List.of());
+    }
+
+    /** Finds a category by id (case-insensitive). */
+    public java.util.Optional<Category> findCategory(String id) {
+        if (id == null) {
+            return java.util.Optional.empty();
+        }
+        for (Category category : categories) {
+            if (category.id().equalsIgnoreCase(id)) {
+                return java.util.Optional.of(category);
+            }
+        }
+        return java.util.Optional.empty();
+    }
+
     public static final class Category {
 
         private final String id;
@@ -74,10 +129,18 @@ public final class ShopMenuLayout {
         private final List<Item> items;
         private final CategoryRotation rotation;
         private final String command;
+        private final String parentId;
 
         public Category(String id, String displayName, ItemDecoration icon, int slot, String menuTitle, int menuSize,
                 ItemDecoration menuFill, List<ConfigurableButton> buttons, boolean preserveLastRow, List<Item> items,
                 CategoryRotation rotation, String command) {
+            this(id, displayName, icon, slot, menuTitle, menuSize, menuFill, buttons, preserveLastRow, items,
+                    rotation, command, null);
+        }
+
+        public Category(String id, String displayName, ItemDecoration icon, int slot, String menuTitle, int menuSize,
+                ItemDecoration menuFill, List<ConfigurableButton> buttons, boolean preserveLastRow, List<Item> items,
+                CategoryRotation rotation, String command, String parentId) {
             this.id = Objects.requireNonNull(id, "id");
             this.displayName = Objects.requireNonNull(displayName, "displayName");
             this.icon = icon;
@@ -90,10 +153,20 @@ public final class ShopMenuLayout {
             this.items = List.copyOf(items);
             this.rotation = rotation;
             this.command = command;
+            this.parentId = parentId == null || parentId.isBlank() ? null : parentId;
         }
 
         public String id() {
             return id;
+        }
+
+        /** Id of the parent category, or {@code null} for a top-level category. */
+        public String parentId() {
+            return parentId;
+        }
+
+        public boolean hasParent() {
+            return parentId != null;
         }
 
         public String displayName() {
