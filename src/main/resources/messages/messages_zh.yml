@@ -10,6 +10,9 @@ commands:
     invalid-amount: "&c数量无效：{amount}"
     amount-positive: "&c数量必须为正数。"
     unknown-category: "&c未知的商店分类：{category}"
+    reload-no-permission: "&c你没有重载 EzShops 的权限。"
+    reload-success: "&aEzShops 配置已成功重载。"
+    reload-failed: "&c重载 EzShops 失败：{error}"
   sell-hand:
     players-only: "&c只有玩家可以出售物品。"
     must-hold-item: "&c你必须拿着一个物品才能使用此指令。"
@@ -33,7 +36,6 @@ commands:
     buy-unavailable: "&a 购买：&7不可用"
     sell-line: "&c 出售：&6{price}"
     sell-unavailable: "&c 出售：&7不可用"
-
   pricing-admin:
     usage: "&e用法：/pricingadmin <reset|resetall> ..."
     no-permission: "&c你没有权限使用此命令。"
@@ -46,7 +48,15 @@ commands:
     disable-failed: "&c无法为 {item} 禁用 {action} 操作"
     list-header: "&6价格列表 - 第 {page}/{total} 页"
     list-entry: "&e{key} &7- 购买: {buy} 出售: {sell}"
-
+  stock-admin:
+    usage: "&e用法：/stockadmin <set|reset|freeze|unfreeze|reload|listfrozen|listoverrides> ..."
+    no-permission: "&c你没有使用此命令的权限。"
+    lack-permission: "&c你缺少权限：{perm}"
+    set-success: "&a已将 {item} 的价格设为 {price}"
+    reset-success: "&a已将 {item} 的价格重置为基础价格"
+    freeze-success: "&a{by} 于 {when} 冻结了 {item}"
+    unfreeze-success: "&a已解冻 {item}"
+    reload-success: "&a已从磁盘重载冻结状态。"
 sign-shop-scan:
   players-only: "&c只有玩家可以扫描商店告示牌。"
   no-permission: "&c你没有权限扫描商店告示牌。"
@@ -66,8 +76,6 @@ sign-shop-scan:
   converted-none: "&c没有告示牌被转换。它们可能已被移除或不再有效。"
   cancelled: "&e已取消待处理的告示牌转换。"
   unknown: "&c未知的子命令。请使用 /{label} scan、/{label} confirm 或 /{label} cancel。"
-
-
 transactions:
   errors:
     no-economy: "&c由于没有配置经济系统，商店目前不可用。"
@@ -106,7 +114,6 @@ transactions:
   restrictions:
     minion-head: "&c仆从头只能从宝箱中获得。"
     spawner-menu: "&c刷怪笼只能通过商店菜单购买。"
-
 gui:
   common:
     category-unavailable: "&c该商店分类已不可用。"
@@ -134,10 +141,10 @@ gui:
       empty-title: "&c商店不可用"
       empty-lore:
         - "&7尚未配置任何商店物品。"
-      previous-title: "&e\u2190 上一页"
+      previous-title: "&e← 上一页"
       previous-lore:
         - "&7前往第 {page} 页"
-      next-title: "&e下一页 \u2192"
+      next-title: "&e下一页 →"
       next-lore:
         - "&7前往第 {page} 页"
       page-indicator-title: "&b第 {current} / {total} 页"
@@ -147,7 +154,7 @@ gui:
       empty-title: "&c暂无物品"
       empty-lore:
         - "&7此分类暂无配置物品。"
-      back-title: "&e\u2190 返回商店"
+      back-title: "&e← 返回商店"
       back-lore:
         - "&7返回商店主菜单。"
     quantity:
@@ -172,11 +179,10 @@ gui:
         - "&7输入一个自定义数量以{action}。"
         - "&8在聊天中输入数量。"
         - "&8输入 'cancel' 返回。"
-      back-title: "&e\u2190 返回商店"
+      back-title: "&e← 返回商店"
       back-lore:
         - "&7返回商店主菜单。"
       level-requirement: "&c需要岛屿等级 {level}。"
-
 signs:
   no-permission: "&c你没有权限创建商店告示牌。"
   invalid-action: "&c第二行必须是 'buy' 或 'sell'。"
@@ -192,47 +198,46 @@ signs:
     buy-label: "&a购买"
     sell-label: "&c出售"
   display:
-    header: "&2[Shop]"
-    buy-prefix: "&aBuy &7x"
-    buy-suffix: " &7for &6{price}"
-    sell-prefix: "&cSell &7x"
-    sell-suffix: " &7for &6{price}"
+    header: "&2[商店]"
+    buy-prefix: "&a购买 &7x"
+    buy-suffix: " &7，价格 &6{price}"
+    sell-prefix: "&c出售 &7x"
+    sell-suffix: " &7，价格 &6{price}"
     item-format: "&b{item}"
     price-format: "&6{price}"
-    unavailable-format: "&cUnavailable"
-
+    unavailable-format: "&c不可用"
 player-shops:
   sign-format:
     available-header: "&2[PlayerShop]"
     out-of-stock-header: "&c[PlayerShop]"
     owner-prefix: "&7"
     owner-suffix: "'s"
-    unknown-owner-name: "Owner"
+    unknown-owner-name: "店主"
     item-prefix: "&b"
     item-middle: "&7x &b"
     item-suffix: " -"
     price-prefix: "&6"
     price-suffix: " &7for &6{price}"
-    out-of-stock-line: "&cOut of Stock"
+    out-of-stock-line: "&c缺货"
   messages:
     menu:
-      inventory-title: "&2Player Shop Setup"
+      inventory-title: "&2玩家商店设置"
       confirm-button:
-        name: "&aSave Settings"
+        name: "&a保存设置"
         lore:
-          - "&7Apply these values to your next shop."
+          - "&7将这些值应用到你的下一个商店。"
       select-item:
-        name: "&eSelect Item"
+        name: "&e选择物品"
         lore:
-          - "&7Click an item in your inventory to choose it."
-          - "&7Current: None"
-          - "&7Click this slot to clear the selection."
-      item-selected-clear-hint: "&7Click to clear this selection."
+          - "&7点击物品栏中的物品来选择它。"
+          - "&7当前：无"
+          - "&7点击此槽位清除选择。"
+      item-selected-clear-hint: "&7点击清除此选择。"
       quantity-display:
-        name: "&bQuantity"
+        name: "&b数量"
         value-format: "&ex{amount}"
       price-display:
-        name: "&6Price"
+        name: "&6价格"
         value-format: "&e{price}"
       quantity-adjust:
         minus-one: "&c-1"
@@ -246,205 +251,278 @@ player-shops:
         plus-one: "&a+1"
       item-description-format: "&b{amount}&7x {item}"
       unknown-item:
-        singular: "&bItem"
-        plural: "&bItems"
-
-# English fallback keys added from messages_en.yml to ensure full key coverage
-# (keep existing translations above; these are used when a translation is missing)
+        singular: "&b物品"
+        plural: "&b物品"
+    no-permission-create: "&c你没有创建商店的权限。"
+    sign-requires-chest: "&c商店告示牌必须贴在箱子上。"
+    enter-quantity: "&c请在第二行输入出售数量。"
+    quantity-prompt: "&c数量？"
+    enter-price: "&c请在第三行输入价格。"
+    price-prompt: "&c价格？"
+    using-saved-settings: "&a正在使用你保存的 /playershop 设置。"
+    chest-access-denied: "&c你不能打开其他玩家的商店箱子。"
+    break-denied: "&c你不能破坏别人的商店。"
+    shop-removed: "&e商店已移除。"
+    creation-invalid-configuration: "&c商店配置无效。"
+    creation-quantity-positive: "&c数量必须大于零。"
+    creation-quantity-min: "&c数量至少为 &b{min}&c。"
+    creation-quantity-max: "&c数量不能超过 &b{max}&c。"
+    creation-price-positive: "&c价格必须大于零。"
+    creation-price-min: "&c价格至少为 &6{min}&c。"
+    creation-price-max: "&c价格不能超过 &6{max}&c。"
+    creation-sign-in-use: "&c这个告示牌上已经有商店了。"
+    creation-chest-unresolved: "&c无法确定商店箱子。"
+    creation-chest-in-use: "&c该箱子已被其他商店使用。"
+    creation-chest-inaccessible: "&c无法访问箱子的物品栏。"
+    creation-selected-item-missing: "&c箱子里没有你在 /playershop 中选择的物品。"
+    creation-item-missing: "&c请把要出售的物品放进箱子里。"
+    creation-insufficient-stock: "&c箱子里的物品数量不足，无法开设商店。"
+    creation-success: "&a商店创建成功！"
+    purchase-invalid: "&c无效的商店购买尝试。"
+    purchase-no-permission: "&c你没有从商店购买的权限。"
+    purchase-no-economy: "&c由于未配置经济插件，商店暂时不可用。"
+    purchase-own-shop: "&c你不能从自己的商店购买。"
+    purchase-missing-chest: "&c商店箱子已丢失，该商品已被移除。"
+    purchase-out-of-stock: "&c这家商店目前已缺货。"
+    purchase-no-space: "&c你的物品栏空间不足。"
+    purchase-transaction-failed: "&c交易失败：{error}"
+    purchase-owner-notify: "&b{buyer} &a以 &6{price}&a 购买了 &b{item}&a。"
+    purchase-buyer-success: "&a以 &6{price}&a 从 &b{seller}&a 处购买了 &b{item}&a。"
+    unknown-seller-name: "卖家"
+    setup-open: "&a请配置你的玩家商店设置，然后确认保存。"
+    setup-item-selected: "&a已选择出售 &b{item}&a。"
+    setup-item-cleared: "&e已清除所选物品，商店将出售箱子里的物品。"
+    setup-select-item: "&e点击物品栏中的物品来选择要出售的商品。"
+    setup-saved: "&a已保存你的玩家商店设置。在箱子上放置 [playershop] 告示牌即可使用。"
+    setup-quantity-chat-prompt: "&e请在聊天中输入出售数量，或输入 cancel 取消。"
+    setup-price-chat-prompt: "&e请在聊天中输入价格，或输入 cancel 取消。"
+    setup-chat-cancelled: "&e已取消输入，保留之前的值。"
+    setup-chat-invalid-number: "&c请输入有效的数字。"
+    setup-quantity-updated: "&a数量已设为 &b{amount}&a。"
+    setup-price-updated: "&a价格已设为 &6{price}&a。"
+    command-players-only: "&c只有玩家可以使用此命令。"
+    command-disabled: "&c玩家商店当前已禁用。"
+  stock:
+    overrides:
+      diamond:
+        display: "&b钻石"
 shop:
   common:
     menu:
       fill-display-name: "&7 "
     item-display-name: "&f{material}"
-    buy-line: "&7Buy {amount}: &a{buy_total}"
-    sell-line: "&7Sell {amount}: &c{sell_total}"
-    shift-click-line: "&7Shift-click {bulk_amount}: &a{buy_bulk_total} &7/ &c{sell_bulk_total}"
-    cannot-sell-line: "&7This item cannot be sold."
-    buy-only-shift-line: "&7Shift-click {bulk_amount}: &a{buy_bulk_total}"
+    buy-line: "&7购买 {amount} 个：&a{buy_total}"
+    sell-line: "&7出售 {amount} 个：&c{sell_total}"
+    shift-click-line: "&7Shift+点击 {bulk_amount} 个：&a{buy_bulk_total} &7/ &c{sell_bulk_total}"
+    cannot-sell-line: "&7此物品无法出售。"
+    buy-only-shift-line: "&7Shift+点击 {bulk_amount} 个：&a{buy_bulk_total}"
     spawner-display-name: "&f{spawner}"
-    prices-may-change: "&7Prices may change over time."
+    prices-may-change: "&7价格可能随时间变化。"
   categories:
     building:
-      name: "&eBuilding Blocks"
-      icon-display-name: "&eBuilding Blocks"
-      icon-lore: "&7Blocks for construction projects."
+      name: "&e建筑方块"
+      icon-display-name: "&e建筑方块"
+      icon-lore: "&7用于建造工程的方块。"
       menu:
-        title: "&eBuilding Blocks"
+        title: "&e建筑方块"
     farming:
-      name: "&aFarming Supplies"
-      icon-display-name: "&aFarming Supplies"
-      icon-lore: "&7Common crops and farming goods."
+      name: "&a农耕用品"
+      icon-display-name: "&a农耕用品"
+      icon-lore: "&7常见农作物和农耕物资。"
       menu:
-        title: "&aFarming Supplies"
+        title: "&a农耕用品"
     food:
-      name: "&eFood & Meals"
-      icon-display-name: "&eFood & Meals"
-      icon-lore: "&7Everyday meals and snacks."
+      name: "&e食物与餐点"
+      icon-display-name: "&e食物与餐点"
+      icon-lore: "&7日常餐点和小吃。"
       menu:
-        title: "&eFood & Meals"
+        title: "&e食物与餐点"
+      item-note: "&7美味的餐点和易腐食品。"
     daily_specials:
-      name: "&dDaily Specials"
-      icon-display-name: "&dDaily Specials"
-      icon-lore: "&7Hand-picked deals that change throughout the day."
+      name: "&d每日特惠"
+      icon-display-name: "&d每日特惠"
+      icon-lore: "&7精心挑选、全天更新的优惠。"
       menu:
-        title: "&dDaily Specials"
+        title: "&d每日特惠"
       rotation-defaults:
-        visit-lore: "&7Visit often to catch the featured option."
-        admin-hint: "&7Admins can swap options manually by editing shop-rotations.yml."
-      item-note: "&7Limited-time special - grab it while it lasts!"
+        visit-lore: "&7常来看看，不要错过主推商品。"
+        admin-hint: "&7管理员可通过编辑 shop-rotations.yml 手动更换选项。"
+      item-note: "&7限时特惠，售完即止！"
     decorations:
-      name: "&dDecorations & Lighting"
-      icon-display-name: "&dDecorations & Lighting"
-      icon-lore: "&7Ornamental blocks and lighting."
+      name: "&d装饰与照明"
+      icon-display-name: "&d装饰与照明"
+      icon-lore: "&7装饰性方块和照明用品。"
       menu:
-        title: "&dDecorations & Lighting"
+        title: "&d装饰与照明"
     enchantments:
-      name: "&5Enchantment Books"
-      icon-display-name: "&5Enchantment Books"
-      icon-lore: "&7Powerful books for upgrading your gear."
+      name: "&5附魔书"
+      icon-display-name: "&5附魔书"
+      icon-lore: "&7用于强化装备的强力附魔书。"
       menu:
-        title: "&5Enchantment Books"
-      item-display-name: "&d{enchantments} Book"
-      contains-line: "&7Contains: &b{enchantments}"
+        title: "&5附魔书"
+      item-display-name: "&d{enchantments} 附魔书"
+      contains-line: "&7包含：&b{enchantments}"
     fishing:
-      name: "&bFishing Gear"
-      icon-display-name: "&bFishing Gear"
-      icon-lore: "&7Fishing essentials and bait."
+      name: "&b钓鱼装备"
+      icon-display-name: "&b钓鱼装备"
+      icon-lore: "&7钓鱼必需品和鱼饵。"
       menu:
-        title: "&bFishing Gear"
-      item-note: "&7Freshly stocked for anglers."
+        title: "&b钓鱼装备"
+      item-note: "&7为垂钓者新鲜备货。"
     mining:
-      name: "&bMining Resources"
-      icon-display-name: "&bMining Resources"
-      icon-lore: "&7Ores, ingots, and stone."
+      name: "&b采矿资源"
+      icon-display-name: "&b采矿资源"
+      icon-lore: "&7矿石、锭和石头。"
       menu:
-        title: "&bMining Resources"
-      item-note: "&7Trusted by miners everywhere."
+        title: "&b采矿资源"
+      item-note: "&7深受各地矿工信赖。"
     mob_drops:
-      name: "&cMob Drops & Combat"
-      icon-display-name: "&cMob Drops & Combat"
-      icon-lore: "&7Mob drops and combat gear."
+      name: "&c怪物掉落物与战斗"
+      icon-display-name: "&c怪物掉落物与战斗"
+      icon-lore: "&7怪物掉落物和战斗装备。"
       menu:
-        title: "&cMob Drops & Combat"
-      item-note: "&7Favored by hunters and warriors."
+        title: "&c怪物掉落物与战斗"
+      item-note: "&7猎人和战士的最爱。"
     redstone:
-      name: "&cRedstone & Utility"
-      icon-display-name: "&cRedstone & Utility"
-      icon-lore: "&7Automation components and wiring."
+      name: "&c红石与实用物品"
+      icon-display-name: "&c红石与实用物品"
+      icon-lore: "&7自动化组件和红石线路。"
       menu:
-        title: "&cRedstone & Utility"
+        title: "&c红石与实用物品"
     spawners:
-      name: "&6Mob Spawners"
-      icon-display-name: "&6Mob Spawners"
-      icon-lore: "&7Purchase mob spawners to power your island grinders."
+      name: "&6刷怪笼"
+      icon-display-name: "&6刷怪笼"
+      icon-lore: "&7购买刷怪笼，为你的岛屿刷怪塔提供动力。"
       menu:
-        title: "&6Mob Spawners"
-      spawns-line: "&7Spawns: &b{spawner_name}"
+        title: "&6刷怪笼"
+      spawns-line: "&7生成：&b{spawner_name}"
     valuables:
-      name: "&bValuables & Rares"
-      icon-display-name: "&bValuables & Rares"
-      icon-lore: "&7Rare and valuable items."
+      name: "&b贵重物品与稀有品"
+      icon-display-name: "&b贵重物品与稀有品"
+      icon-lore: "&7稀有且贵重的物品。"
       menu:
-        title: "&bValuables & Rares"
-      item-note: "&7Guaranteed by the shopkeeper."
+        title: "&b贵重物品与稀有品"
+      item-note: "&7店主品质保证。"
+      experience-bottle-display-name: "&b经验瓶"
     wood:
-      name: "&aWood & Nature"
-      icon-display-name: "&aWood & Nature"
-      icon-lore: "&7Raw lumber and forestry goods."
+      name: "&a木材与自然"
+      icon-display-name: "&a木材与自然"
+      icon-lore: "&7原木和林业产品。"
       menu:
-        title: "&aWood & Nature"
-
+        title: "&a木材与自然"
   menu:
     main:
-      title: "&aServer Shop"
+      title: "&a服务器商店"
     category:
-      back-display-name: "&eBack"
-      back-lore: "&7Return to the main shop menu."
-
+      back-display-name: "&e返回"
+      back-lore: "&7返回商店主菜单。"
   stock:
     gui:
       overview:
-        title: "&6Stock Market Overview"
+        title: "&6股票市场总览"
       filter:
-        all: "All Stocks"
-        category: "By Category"
-        price: "By Price"
+        all: "所有股票"
+        category: "按类别"
+        price: "按价格"
       localization:
-        next-page: "&aNext Page"
-        prev-page: "&cPrevious Page"
-        filter-label: "&eFilter: {filter}"
-        no-stocks: "&cNo tradable stocks found."
+        next-page: "&a下一页"
+        prev-page: "&c上一页"
+        filter-label: "&e筛选：{filter}"
+        no-stocks: "&c未找到可交易的股票。"
         item-format: "&e{item} &7- &6{price}"
-        item-price-format: "&7Current Price: &6{price}"
-        item-blocked: "&cBlocked"
-        item-frozen: "&bFrozen"
-        no-items: "&cNo items match the current filter."
+        item-price-format: "&7当前价格：&6{price}"
+        item-blocked: "&c已禁止"
+        item-frozen: "&b已冻结"
+        no-items: "&c没有符合当前筛选条件的物品。"
       filters:
-        all: "All Items"
-        blocks: "Blocks"
-        items: "Items"
+        all: "所有物品"
+        blocks: "方块"
+        items: "物品"
       pagination:
-        previous: "&aPrevious Page"
-        next: "&aNext Page"
+        previous: "&a上一页"
+        next: "&a下一页"
       see-all:
-        display-name: "&bSee All Stocks"
+        display-name: "&b查看所有股票"
         lore:
-          line1: "&7View all available stocks in the market."
-          line2: "&eClick to browse everything!"
+          line1: "&7查看市场上所有可用的股票。"
+          line2: "&e点击浏览全部！"
       all-stocks:
-        title: "&bAll Stocks"
-        back-display-name: "&cBack to My Stocks"
-        back-lore: "&7Return to your stock overview"
-        filter-button-display: "&aFilter: {filter}"
+        title: "&b所有股票"
+        back-display-name: "&c返回我的股票"
+        back-lore: "&7返回你的股票总览"
+        filter-button-display: "&a筛选：{filter}"
         filter-button:
           lore:
-            click: "&7Click to cycle filters"
-            current: "&eCurrent: {filter}"
+            click: "&7点击切换筛选"
+            current: "&e当前：{filter}"
         filters:
-          all: "All Items"
-          blocks: "Blocks"
-          items: "Items"
+          all: "所有物品"
+          blocks: "方块"
+          items: "物品"
         pagination:
-          previous: "&aPrevious Page"
-          next: "&aNext Page"
+          previous: "&a上一页"
+          next: "&a下一页"
         localization:
-          item-price-format: "&7Current Price: &6{price}"
-          item-blocked: "&cBlocked"
-          item-frozen: "&bFrozen"
-          no-items: "&cNo items match the current filter."
-
+          item-price-format: "&7当前价格：&6{price}"
+          item-blocked: "&c已禁止"
+          item-frozen: "&b已冻结"
+          no-items: "&c没有符合当前筛选条件的物品。"
   rotations:
     daily_specials:
       farming_frenzy:
-        display-name: "&aDaily Special: Farming Frenzy"
-        lore: "&7Staple crops on sale for islands stocking up."
-        menu-title: "&aDaily Special: Farming Frenzy"
+        display-name: "&a每日特惠：农耕狂欢"
+        lore: "&7主要农作物特价出售，供岛屿囤货。"
+        menu-title: "&a每日特惠：农耕狂欢"
       monster_madness:
-        display-name: "&cDaily Special: Monster Madness"
-        lore: "&7Overstocked mob drops priced to move."
-        menu-title: "&cDaily Special: Monster Madness"
+        display-name: "&c每日特惠：怪物狂潮"
+        lore: "&7积压的怪物掉落物，低价促销。"
+        menu-title: "&c每日特惠：怪物狂潮"
         harvest_bundle:
-          display-name: "&cRotten Flesh Bundle"
-          note: "&7Fresh from tonight's mob farm cleanup."
+          display-name: "&c腐肉礼包"
+          note: "&7刚从今晚的刷怪场清理中收集而来。"
         seasonal_treats:
-          display-name: "&cExplosive Care Package"
-          note: "&7Perfect for crafting rockets or TNT."
+          display-name: "&c爆炸物补给包"
+          note: "&7非常适合制作烟花火箭或 TNT。"
         premium_pick:
-          display-name: "&cBlaze Rod Stash"
-          note: "&7Stockpile rods for brewing stands and fuel."
+          display-name: "&c烈焰棒储备"
+          note: "&7为酿造台和燃料囤积烈焰棒。"
       miner_mania:
-        display-name: "&bDaily Special: Miner Mania"
-        lore: "&7Premium ore shipments delivered overnight."
-        menu-title: "&bDaily Special: Miner Mania"
+        display-name: "&b每日特惠：矿工狂热"
+        lore: "&7优质矿石连夜送达。"
+        menu-title: "&b每日特惠：矿工狂热"
         harvest_bundle:
-          display-name: "&bBulk Iron Ingot Shipment"
-          note: "&7Perfect for hoppers, anvils, and tools."
+          display-name: "&b铁锭批量货运"
+          note: "&7非常适合制作漏斗、铁砧和工具。"
         seasonal_treats:
-          display-name: "&bRefined Gold Ingot Batch"
-          note: "&7Ideal for beacons, apples, and rails."
+          display-name: "&b精炼金锭批次"
+          note: "&7适合制作信标、金苹果和铁轨。"
         premium_pick:
-          display-name: "&bShimmering Diamond Parcel"
-          note: "&7Treat yourself or resell at a premium."
-
+          display-name: "&b闪耀钻石包裹"
+          note: "&7犒劳自己，或溢价转售。"
 hooks:
-  player-lacking-permission-message: "&cYou do not have permission to run shop hook commands."
+  player-lacking-permission-message: "&c你没有执行商店钩子命令的权限。"
+setup-shops:
+  title: "&b商店设置"
+  core-shops:
+    name: "&a核心商店"
+    description: "&7/shop 界面及 /shop buy/sell 命令"
+    enabled: "&a已启用"
+    disabled: "&c已禁用"
+  quick-sell:
+    name: "&a快速出售界面"
+    description: "&7用于快速出售的 /sell 命令"
+    enabled: "&a已启用"
+    disabled: "&c已禁用"
+  player-shops:
+    name: "&a玩家商店"
+    description: "&7玩家箱子商店"
+    enabled: "&a已启用"
+    disabled: "&c已禁用"
+  stock-market:
+    name: "&a股票市场"
+    description: "&7/stock buy/sell/overview 命令"
+    enabled: "&a已启用"
+    disabled: "&c已禁用"
+  game-mode:
+    name: "&d游戏模式"
+    description: "&7点击切换商店配置"
