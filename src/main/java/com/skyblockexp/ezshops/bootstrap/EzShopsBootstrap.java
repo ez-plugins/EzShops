@@ -208,12 +208,11 @@ public final class EzShopsBootstrap {
     private boolean setupEconomy() {
         RegisteredServiceProvider<Economy> registration =
                 plugin.getServer().getServicesManager().getRegistration(Economy.class);
-        if (registration != null) {
-            economy = registration.getProvider();
-            return economy != null;
+        if (registration == null) {
+            return false;
         }
-
-        return plugin.getServer().getPluginManager().getPlugin("Vault") != null;
+        economy = registration.getProvider();
+        return economy != null;
     }
 
     private void saveDefaultResources() {
