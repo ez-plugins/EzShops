@@ -29,6 +29,9 @@ Customize the shop appearance, inventory sizes, and navigation buttons.
 ### 📈 [Advanced Pricing](./configuration/main-settings.md)
 Learn about **Dynamic Pricing** and the **Stock Market** formulas (included in Main Settings).
 
+### 🪄 [Sell Wands](./sellwands.md)
+Define sell wand types, usage limits, multipliers and cooldowns in `sellwands.yml`.
+
 ### 🌍 [Localization & Messages](./configuration/localization.md)
 Change languages and customize every message sent to your players.
 

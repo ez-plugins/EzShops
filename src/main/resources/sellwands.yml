@@ -1,0 +1,65 @@
+# EzShops sell wands
+#
+# Right-click a container with a sell wand to sell everything sellable in it at your shop prices.
+# Each successful sale consumes one use. Wands cannot be duplicated: every wand carries a unique
+# id tag and its remaining uses are tracked server-side in sellwand-usage.yml, so copies of a wand
+# share one pool of uses. Do not delete sellwand-usage.yml unless you want to invalidate all wands.
+#
+# Commands:  /sellwand give <player> <type> [amount] [uses]   /sellwand list   /sellwand reload
+# Permissions: ezshops.sellwand.use (default: everyone), ezshops.sellwand.admin (default: op)
+
+enabled: true
+
+# Blocks a wand can sell from (must have an inventory).
+allowed-containers:
+  - CHEST
+  - TRAPPED_CHEST
+  - BARREL
+
+# Define as many wand types as you like (lowercase id: letters, digits, '_' or '-').
+sellwands:
+  basic:
+    material: BLAZE_ROD
+    display-name: "&6Basic Sell Wand"
+    lore:
+      - "&7Right-click a container to sell its contents."
+      - ""
+      - "&7Uses: &e{uses}&7/&e{max-uses}"
+      - "&7Multiplier: &e{multiplier}x"
+    max-uses: 100          # containers it can sell; -1 = unlimited
+    multiplier: 1.0        # extra sell price multiplier (0.01 - 1000)
+    cooldown-seconds: 1.0  # per-player cooldown (0 - 3600)
+    glow: true
+  advanced:
+    material: STICK
+    display-name: "&bAdvanced Sell Wand"
+    lore:
+      - "&7Right-click a container to sell its contents."
+      - ""
+      - "&7Uses: &e{uses}&7/&e{max-uses}"
+      - "&7Multiplier: &e{multiplier}x"
+    max-uses: 500
+    multiplier: 1.25
+    cooldown-seconds: 0.5
+    glow: true
+  creative:
+    material: GOLDEN_SHOVEL
+    display-name: "&dInfinite Sell Wand"
+    lore:
+      - "&7Right-click a container to sell its contents."
+      - ""
+      - "&7Uses: &e{uses}"
+      - "&7Multiplier: &e{multiplier}x"
+    max-uses: -1
+    multiplier: 1.5
+    cooldown-seconds: 2.0
+    glow: true
+
+# Optional message overrides. Any key left out uses the built-in English default.
+# messages:
+#   sold: "&aSold &b{items}&a items for &6{total}&a. &7Uses left: &e{uses}"
+#   wand-broken: "&cYour sell wand has run out of uses and broke."
+#   cooldown: "&cPlease wait &e{seconds}s &cbefore using the sell wand again."
+#   alert-duplicate-copy: "&c[SellWands] &e{player} &cused a stale copy of sell wand &e{type} &7({wand}) &cat &f{location}&c - possible duplicate."
+#   alert-unregistered-wand: "&c[SellWands] &e{player} &cused an unregistered or used-up sell wand &e{type} &7({wand}) &cat &f{location}&c - forged or duplicated."
+#   alert-malformed-tag: "&c[SellWands] &e{player} &cused a sell wand with a malformed tag at &f{location}&c."

@@ -12,6 +12,8 @@ public class EzShopsMissingEconomyProviderTest extends AbstractEzShopsTest {
     void missingEconomyProvider_disablesPluginCleanly() {
         final EzShopsPlugin[] holder = new EzShopsPlugin[1];
         assertDoesNotThrow(() -> holder[0] = loadPlugin(EzShopsPlugin.class));
+        // The provider lookup is retried on the first tick before giving up.
+        assertDoesNotThrow(() -> server.getScheduler().performOneTick());
         assertFalse(holder[0].isEnabled(), "EzShops must disable itself when no Economy provider exists");
     }
 }

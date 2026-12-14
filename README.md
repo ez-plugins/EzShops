@@ -28,8 +28,8 @@
 ---
 
 ## 📦 Requirements
-- Java 21 or higher ([Adoptium](https://adoptium.net/))
-- Paper / Purpur / Folia 1.21.4+
+- Java 21 or higher ([Adoptium](https://adoptium.net/)); Java 25 for Minecraft 26.x servers
+- Paper / Purpur / Folia 1.21.4 and newer (smoke-tested up to Paper 26.4)
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) + a compatible economy plugin
 - *(Optional)* [TeamsAPI ≥ 1.4.1](https://modrinth.com/plugin/teams-api) for team shop features
 
@@ -46,6 +46,7 @@
 - **Rotating daily specials** - Schedule weighted or sequential rotations from `shop/rotations/`
 - **Sign shop mirroring** - Sync right-click signs with menu entries and customize headers/formats
 - **Specialty entries** - Sell spawners with correct block states, minion/vote crate keys
+- **Sell wands** - Configurable, limited-use wands that sell a whole container with one right-click, with anti-dupe protection and admin alerts
 - **Player-run marketplaces** - `[shop]` signs convert into owner-branded listings from linked chests
 - **Stock market system** - Real-time pricing based on supply/demand with admin controls
 - **Category commands** - Run server commands when clicking category icons (warps, info, etc.)
@@ -79,6 +80,7 @@ See the [Configuration Guide](docs/configuration.md) for full details.
 | `/sellhand`            | Sell item in hand                  | `ezshops.shop.sell`       |
 | `/sellinventory`       | Sell all sellable items            | `ezshops.shop.sell`       |
 | `/price <material>`    | Check shop price                   | `ezshops.shop`            |
+| `/sellwand give <player> <type> [amount] [uses]` | Give a sell wand (also `list`, `reload`) | `ezshops.sellwand.admin` |
 | `/playershop`          | Create player shop sign            | `ezshops.playershop.create` |
 | `/stock buy <item> <amount>` | Buy stock market item    | `ezshops.stock.view`      |
 | `/stock sell <item> <amount>` | Sell stock market item  | `ezshops.stock.view`      |

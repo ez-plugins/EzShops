@@ -12,6 +12,8 @@ public class EzShopsPluginFeatureTest extends AbstractEzShopsTest {
     @Test
     void plugin_disables_when_vault_missing() {
         EzShopsPlugin plugin = loadPlugin(EzShopsPlugin.class);
+        // The economy provider lookup is retried on the first tick before disabling.
+        server.getScheduler().performOneTick();
 
         assertFalse(plugin.isEnabled(), "Plugin should disable itself when Vault is missing");
     }
