@@ -17,10 +17,12 @@ This document lists all permissions available in the EzShops plugin, their defau
 - [Player Permissions](#player-permissions)
   - [Shop Access](#shop-access)
   - [Player Shops](#player-shops)
+  - [Sell Wands](#sell-wands)
   - [Stock Market](#stock-market)
 - [Admin Permissions](#admin-permissions)
   - [Shop Administration](#shop-administration)
   - [Sign Shop Management](#sign-shop-management)
+  - [Sell Wand Administration](#sell-wand-administration)
   - [Stock Market Administration](#stock-market-administration)
 - [Permission Examples](#permission-examples)
 
@@ -64,6 +66,15 @@ EzShops uses a hierarchical permission system. Permissions are organized into ca
 - `ezshops.playershop.buy` - Required to purchase items from other players' shops
 - `ezshops.playershop.admin` - Administrative access to all player shops, including removal and editing
 
+### Sell Wands
+
+| Permission Node          | Default | Description                                      |
+|-------------------------|---------|--------------------------------------------------|
+| `ezshops.sellwand.use`  | true    | Sell container contents with a [sell wand](sellwands) |
+
+**Details:**
+- Players also need `ezshops.shop.sell`, as for every other way of selling.
+
 ### Stock Market
 
 | Permission Node           | Default | Description                                      |
@@ -104,6 +115,16 @@ EzShops uses a hierarchical permission system. Permissions are organized into ca
 - `ezshops.shop.sign.setup` - Opens the sign shop configuration GUI
 - `ezshops.shop.sign.create` - Allows placing shop signs that mirror shop menu entries
 - `ezshops.shop.sign.scan` - Scans for and converts old shop sign formats
+
+### Sell Wand Administration
+
+| Permission Node            | Default | Description                                      |
+|---------------------------|---------|--------------------------------------------------|
+| `ezshops.sellwand.admin`  | op      | Use `/sellwand give`, `list` and `reload`        |
+| `ezshops.sellwand.notify` | op      | Receive in-game alerts for duplicated, forged or used-up sell wands |
+
+**Details:**
+- `ezshops.sellwand.notify` - Alerts are always logged to the console; this permission also delivers them in-game. See [Sell Wands](sellwands#dupe-alerts).
 
 ### Stock Market Administration
 

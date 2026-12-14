@@ -277,6 +277,13 @@ public CoreShopComponent(Economy economy) {
     }
 
     /**
+     * Returns the shop transaction service, or null before {@link #enable(EzShopsPlugin)} has run.
+     */
+    public ShopTransactionService getTransactionService() {
+        return transactionService;
+    }
+
+    /**
      * Returns true if quick-sell is enabled and the menu is registered.
      */
     public boolean isQuickSellRegistered() {

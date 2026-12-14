@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-14
+
+### Added
+- **Sell wands** — right-click a chest, trapped chest or barrel with a sell wand to sell its sellable contents at shop prices (including boosts and daily sell limits). Wand types are defined in the new `sellwands.yml` (material, name, lore, `max-uses` with `-1` for unlimited, price `multiplier`, `cooldown-seconds`, glow); several types can be configured side by side and values are validated and clamped on load.
+- **Sell wand anti-dupe protection** — every wand is tagged with its type and a unique wand id; remaining uses are tracked server-side in `sellwand-usage.yml`, so duplicated or forged wands cannot gain extra uses. Each successful sale consumes one use and the wand breaks at zero.
+- **Sell wand dupe alerts** — using a stale copy of a wand (another copy was used since), an unregistered or used-up wand id, or a wand with a malformed tag now logs a console warning and notifies online players with `ezshops.sellwand.notify` (default: op). Identical alerts are throttled to one per 30 seconds. Alert texts are configurable under `messages:` in `sellwands.yml`.
+- New documentation page [Sell Wands](docs/sellwands.md); commands, permissions, README and the Spigot/Modrinth/Hangar listings now mention sell wands.
+- `/sellwand give <player> <type> [amount] [uses]`, `/sellwand list` and `/sellwand reload` (permission `ezshops.sellwand.admin`); players need `ezshops.sellwand.use` (default: everyone).
+
 ## [2.5.9] - 2026-07-07
 
 ### Added

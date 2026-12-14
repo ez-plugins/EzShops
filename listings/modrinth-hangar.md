@@ -31,6 +31,7 @@ Check our latest project: [PvPIndex]([https://pvpindex.com/](https://modrinth.co
 - **Rotating Specials:** Schedule daily or timed specials with weighted or random rotations, no manual recoding needed.
 - **Sign Shop Integration:** Create buy/sell signs that mirror menu prices and formats, perfect for towns and markets.
 - **Player Shops:** Let players run their own chest shops with secure, branded signs, automatic stock management, and smart item labels — sign names automatically show potion effects and enchantment details.
+- **Sell Wands:** Give players limited-use sell wands that sell a whole chest or barrel with one right-click. Configure multiple wand types with their own usage limits, multipliers and cooldowns. Wands are tagged with a unique id so duplicates cannot gain extra uses, and admins are alerted when a dupe is detected - see the [sell wand docs](https://ez-plugins.github.io/EzShops/sellwands).
 - **Stock Market System:** Enable real-time, demand-driven pricing for select items, with admin controls and persistent overrides.
 - **Instant Config Reload:** Use `/shop reload` to update all configs and menus live, no server restart required.
 - **Sell boosts**: Option for sell boosts through integration with our [EzBoost plugin](https://modrinth.com/plugin/ezboost) - see the [EzBoost integration docs](https://ez-plugins.github.io/EzShops/integrations/ezboost).
@@ -58,6 +59,7 @@ Check our latest project: [PvPIndex]([https://pvpindex.com/](https://modrinth.co
 - `/shop sell <item> [amount]` – Sell items directly from chat.
 - `/sellhand`, `/sellinventory` – Quick-sell items or entire inventories.
 - `/price <material>` – Check live buy/sell prices.
+- `/sellwand give <player> <type> [amount] [uses]` – Give a configurable sell wand (also `list` and `reload`).
 - `/shop reload` – Reload all configs instantly.
 - `/shopadmin reseed [mode]` – Restore missing bundled category defaults (all modes or one mode) without overwriting existing files.
 - `/stock buy <item> <amount>` – Buy stock market items at the current price.

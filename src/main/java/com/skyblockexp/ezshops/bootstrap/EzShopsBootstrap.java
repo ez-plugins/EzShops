@@ -27,6 +27,7 @@ public final class EzShopsBootstrap {
     private static final List<String> CORE_DEFAULT_RESOURCES = List.of(
             "shop.yml",
             "stock-gui.yml",
+            "sellwands.yml",
             // Add any bundled locale files here so they are copied alongside the defaults.
             "messages/messages_en.yml",
             "messages/messages_es.yml",
@@ -109,6 +110,7 @@ public final class EzShopsBootstrap {
         components.add(coreComponent);
         components.add(stockComponent);
         components.add(playerShopComponent);
+        components.add(new SellWandComponent(coreComponent));
         components.add(new SignShopComponent(coreComponent));
         components.add(new MetricsComponent());
         components.add(new ShopAdminComponent(playerShopComponent, teamShopComponent));
