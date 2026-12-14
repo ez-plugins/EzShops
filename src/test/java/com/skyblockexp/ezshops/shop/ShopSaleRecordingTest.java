@@ -94,6 +94,18 @@ public class ShopSaleRecordingTest extends AbstractEzShopsTest {
         assertEquals(64, records.get(0).getQuantity());
     }
 
+    @Test
+    void repositoryFailure_doesNotBreakTheSale() {
+        final TransactionRepository failing = rec -> {
+            throw new java.sql.SQLException("database unavailable");
+        };
+        var listener = new ShopTransactionPersistenceListener(failing);
+        var event = new com.skyblockexp.ezshops.event.ShopSaleEvent(
+                player, new ItemStack(Material.BONE, 1), 64, 128.0);
+
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> listener.onSale(event));
+    }
+
     private static ItemStack loadItem(TransactionRecord record) {
         YamlConfiguration yaml = new YamlConfiguration();
         try {

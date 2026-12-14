@@ -2,6 +2,7 @@ package com.skyblockexp.ezshops.shop;
 
 import com.skyblockexp.ezshops.event.ShopPurchaseEvent;
 import com.skyblockexp.ezshops.event.ShopSaleEvent;
+import com.skyblockexp.ezshops.event.ShopTransactionEvent;
 import com.skyblockexp.ezshops.repository.transaction.TransactionRecord;
 import com.skyblockexp.ezshops.repository.transaction.TransactionRepository;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -10,9 +11,13 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /** Listens to in-game shop transactions and persists them via a repository. */
 public final class ShopTransactionPersistenceListener implements Listener {
+
+    private static final Logger LOGGER = Logger.getLogger("EzShops");
 
     private final TransactionRepository repository;
 
@@ -32,31 +37,25 @@ public final class ShopTransactionPersistenceListener implements Listener {
 
     @EventHandler
     public void onSale(ShopSaleEvent ev) {
-        try {
-            YamlConfiguration c = new YamlConfiguration();
-            c.set("item", singleItem(ev.getItem()));
-            String yaml = c.saveToString();
-            TransactionRecord rec = new TransactionRecord(System.currentTimeMillis(), TransactionRecord.Type.SALE,
-                    ev.getPlayer() != null ? ev.getPlayer().getUniqueId() : null,
-                    yaml, ev.getAmount(), ev.getTotal());
-            repository.record(rec);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
+        persist(TransactionRecord.Type.SALE, ev);
     }
 
     @EventHandler
     public void onPurchase(ShopPurchaseEvent ev) {
+        persist(TransactionRecord.Type.PURCHASE, ev);
+    }
+
+    private void persist(TransactionRecord.Type type, ShopTransactionEvent ev) {
         try {
             YamlConfiguration c = new YamlConfiguration();
             c.set("item", singleItem(ev.getItem()));
-            String yaml = c.saveToString();
-            TransactionRecord rec = new TransactionRecord(System.currentTimeMillis(), TransactionRecord.Type.PURCHASE,
+            TransactionRecord rec = new TransactionRecord(System.currentTimeMillis(), type,
                     ev.getPlayer() != null ? ev.getPlayer().getUniqueId() : null,
-                    yaml, ev.getAmount(), ev.getTotal());
+                    c.saveToString(), ev.getAmount(), ev.getTotal());
             repository.record(rec);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            LOGGER.log(Level.WARNING, "Failed to record " + type + " transaction: " + ex.getMessage());
+            LOGGER.log(Level.FINE, "Transaction recording failure details", ex);
         }
     }
 }
