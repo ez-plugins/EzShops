@@ -16,10 +16,12 @@ This document lists all commands available in the EzShops plugin, their usage, d
 - [Player Commands](#player-commands)
   - [Shop Commands](#shop-commands)
   - [Trading Commands](#trading-commands)
+  - [Sell Wand Commands](#sell-wand-commands)
   - [Player Shop Commands](#player-shop-commands)
   - [Stock Market Commands](#stock-market-commands)
 - [Admin Commands](#admin-commands)
   - [Sign Shop Setup](#sign-shop-setup)
+  - [Sell Wand Administration](#sell-wand-administration)
   - [Stock Market Admin](#stock-market-admin)
 
 ---
@@ -122,6 +124,12 @@ Checks the current buy and sell price of a material in the shop.
 - Buy price (what you pay to purchase from shop)
 - Sell price (what you receive when selling to shop)
 - Stock market status if applicable
+
+---
+
+### Sell Wand Commands
+
+Sell wands have no player command: players right-click a container (chest, trapped chest or barrel by default) while holding a wand to sell its contents. See [Sell Wands](sellwands) for configuration, limits and anti-dupe protection.
 
 ---
 
@@ -268,6 +276,28 @@ Opens the sign shop setup GUI for creating and managing shop signs with custom b
 - Configure sign backing materials
 - Scan and convert legacy shop signs
 - Preview sign layouts before placement
+
+---
+
+### Sell Wand Administration
+
+#### `/sellwand`
+Gives, lists and reloads [sell wands](sellwands).
+
+**Usage:**
+```
+/sellwand give <player> <type> [amount] [uses]
+/sellwand list
+/sellwand reload
+```
+**Permission:** `ezshops.sellwand.admin`  
+**Aliases:** `/sellwands`
+
+- `give` - Gives `amount` wands (default 1, max 64) of a configured type. Each wand is tagged and registered individually. `uses` overrides the configured uses.
+- `list` - Lists configured wand types with their uses and multiplier.
+- `reload` - Reloads `sellwands.yml` and reports the number of loaded types.
+
+**Examples:** `/sellwand give Steve basic`, `/sellwand give Steve advanced 2 250`
 
 ---
 

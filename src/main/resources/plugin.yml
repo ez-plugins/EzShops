@@ -24,6 +24,11 @@ commands:
     description: Sell all sellable items from your inventory to the shop.
     usage: /<command>
     permission: ezshops.shop.sell
+  sellwand:
+    description: Give, list or reload sell wands.
+    usage: /<command> <give|list|reload>
+    permission: ezshops.sellwand.admin
+    aliases: [sellwands]
   price:
     description: Check the shop price of a material.
     usage: /<command> <material>
@@ -105,6 +110,15 @@ permissions:
   ezshops.shop.sell:
     description: Allows players to sell items to the shop.
     default: true
+  ezshops.sellwand.use:
+    description: Allows players to sell container contents with a sell wand.
+    default: true
+  ezshops.sellwand.admin:
+    description: Allows administrators to give, list and reload sell wands.
+    default: op
+  ezshops.sellwand.notify:
+    description: Receive in-game alerts when a duplicated, forged or used-up sell wand is detected.
+    default: op
   ezshops.shop.sign.create:
     description: Allows players to create shop signs.
     default: op

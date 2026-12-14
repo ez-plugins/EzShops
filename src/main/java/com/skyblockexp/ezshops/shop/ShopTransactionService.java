@@ -635,6 +635,131 @@ public class ShopTransactionService {
         return ShopTransactionResult.success(successMessages.sellInventory(soldItems, formatCurrency(totalGain)));
     }
 
+    /** Sellable items found in a container, collected before anything is removed. */
+    private static final class ContainerQuote {
+        private final Map<Material, Integer> amounts = new EnumMap<>(Material.class);
+        private final Map<Material, Double> rawTotals = new EnumMap<>(Material.class);
+        private final List<Integer> slots = new ArrayList<>();
+        private double total;
+        private long itemCount;
+    }
+
+    /**
+     * Sells every sellable item inside {@code container} on behalf of {@code player}.
+     *
+     * <p>Uses the same pricing, permission, daily-limit, boost and event rules as
+     * {@link #sellInventory(Player)}. Nothing is removed unless the deposit succeeds.
+     *
+     * @param player     the seller who receives the money
+     * @param container  the inventory to sell from; only sold slots are modified
+     * @param multiplier additional price multiplier (non-finite or non-positive values are treated as 1.0)
+     * @return a typed result describing what happened
+     */
+    public ContainerSaleResult sellContainer(Player player, Inventory container, double multiplier) {
+        if (player == null || container == null) {
+            return ContainerSaleResult.failure(ContainerSaleResult.Status.NOTHING_SELLABLE, errorMessages.noSellableItems());
+        }
+        if (economy == null) {
+            return ContainerSaleResult.failure(ContainerSaleResult.Status.NO_ECONOMY, errorMessages.noEconomy());
+        }
+        if (!player.hasPermission(PERMISSION_SELL)) {
+            return ContainerSaleResult.failure(ContainerSaleResult.Status.NO_PERMISSION, errorMessages.noSellPermission());
+        }
+
+        final ItemStack[] contents = container.getContents();
+        final ContainerQuote quote = quoteContainer(contents);
+        if (quote.amounts.isEmpty()) {
+            return ContainerSaleResult.failure(ContainerSaleResult.Status.NOTHING_SELLABLE, errorMessages.noSellableItems());
+        }
+
+        final String limitMessage = dailyLimitMessage(player, quote.itemCount);
+        if (limitMessage != null) {
+            return ContainerSaleResult.failure(ContainerSaleResult.Status.DAILY_LIMIT, limitMessage);
+        }
+
+        final double safeMultiplier = Double.isFinite(multiplier) && multiplier > 0.0D ? multiplier : 1.0D;
+        final double rawTotal = quote.total;
+        double totalGain = EconomyUtils.normalizeCurrency(rawTotal);
+        totalGain *= getSellPriceMultiplier(player) * getTeamSellMultiplier(player) * safeMultiplier;
+        if (totalGain <= 0) {
+            return ContainerSaleResult.failure(ContainerSaleResult.Status.NOTHING_SELLABLE, errorMessages.noSellablePrices());
+        }
+
+        final ItemStack[] backup = new ItemStack[contents.length];
+        for (int i = 0; i < contents.length; i++) {
+            backup[i] = contents[i] == null ? null : contents[i].clone();
+        }
+        for (int slot : quote.slots) {
+            container.setItem(slot, null);
+        }
+
+        final EconomyResponse response = economy.depositPlayer(player, totalGain);
+        if (!response.transactionSuccess()) {
+            container.setContents(backup);
+            return ContainerSaleResult.failure(ContainerSaleResult.Status.TRANSACTION_FAILED,
+                    errorMessages.transactionFailed(response.errorMessage));
+        }
+
+        finishContainerSale(player, quote, rawTotal, totalGain);
+        return ContainerSaleResult.sold(totalGain, (int) Math.min(Integer.MAX_VALUE, quote.itemCount),
+                formatSoldInventorySummary(quote.amounts));
+    }
+
+    private ContainerQuote quoteContainer(ItemStack[] contents) {
+        final ContainerQuote quote = new ContainerQuote();
+        for (int slot = 0; slot < contents.length; slot++) {
+            final ItemStack stack = contents[slot];
+            if (stack == null || stack.getType() == Material.AIR || stack.getAmount() <= 0 || shouldIgnoreItem(stack)) {
+                continue;
+            }
+            final Material material = stack.getType();
+            if (!pricingManager.isVisibleInMenu(material) && pricingManager.isPartOfRotation(material)) {
+                continue;
+            }
+            final ShopPrice price = pricingManager.getPrice(material).orElse(null);
+            if (price == null || !price.canSell() || price.sellPrice() <= 0) {
+                continue;
+            }
+            final double stackTotal = pricingManager.estimateBulkTotal(material, stack.getAmount(),
+                    com.skyblockexp.ezshops.gui.shop.ShopTransactionType.SELL);
+            quote.amounts.merge(material, stack.getAmount(), Integer::sum);
+            quote.rawTotals.merge(material, stackTotal, Double::sum);
+            quote.slots.add(slot);
+            quote.total += stackTotal;
+            quote.itemCount += stack.getAmount();
+        }
+        return quote;
+    }
+
+    /** Returns a failure message when selling {@code itemCount} items would exceed the daily limit, else null. */
+    private String dailyLimitMessage(Player player, long itemCount) {
+        final Integer limit = getDailySellLimit(player);
+        if (limit == null) {
+            return null;
+        }
+        final long remaining = limit - getSoldsToday(player);
+        if (remaining <= 0) {
+            return "§cYou have reached your daily sell limit of " + limit + " items.";
+        }
+        if (itemCount > remaining) {
+            return "§cYou can only sell " + remaining + " more items today (daily limit: " + limit + ").";
+        }
+        return null;
+    }
+
+    private void finishContainerSale(Player player, ContainerQuote quote, double rawTotal, double totalGain) {
+        for (Map.Entry<Material, Integer> entry : quote.amounts.entrySet()) {
+            pricingManager.handleSale(entry.getKey(), entry.getValue());
+        }
+        recordSolds(player, (int) Math.min(Integer.MAX_VALUE, quote.itemCount));
+        doTreasurySplit(player, totalGain);
+        final double scale = rawTotal > 0 ? totalGain / rawTotal : 0.0D;
+        for (Map.Entry<Material, Integer> entry : quote.amounts.entrySet()) {
+            final double share = quote.rawTotals.getOrDefault(entry.getKey(), 0.0D) * scale;
+            publishSaleEvent(player, entry.getKey(), entry.getValue(), share);
+        }
+    }
+
     public ShopTransactionResult buyMinionCrateKey(Player player, double unitPrice, int quantity) {
         return purchaseCustomItem(player, unitPrice, quantity, Material.TRIPWIRE_HOOK,
                 customItemMessages.minionCrateName(), customItemMessages.minionCrateLore());

@@ -21,6 +21,7 @@ permalink: /
 - **Dynamic Pricing**  -  prices shift automatically with supply and demand; normalise back to base values over time
 - **Stock Market**  -  a server-wide market where item prices fluctuate based on volatility and player activity
 - **Player Shops**  -  sign-based chest shops that let players trade with each other
+- **Sell Wands**  -  limited-use wands that sell a whole container with one click, with anti-dupe protection and admin alerts
 - **TeamsAPI Integration**  -  role-based sell multipliers and buy discounts, shared team stock pool, and a shared team treasury funded by every sale
 - **MiniMessage Support**  -  all messages and titles accept both legacy `&` codes and modern MiniMessage tags
 - **Vault Economy**  -  works with any Vault-compatible economy plugin
@@ -77,6 +78,7 @@ teams-integration:
 | &nbsp;&nbsp;[Shop Items](configuration/shop-items) | `shop.yml`  -  defining items and prices |
 | &nbsp;&nbsp;[Menu Layout](configuration/menu-layout) | `menu.yml`  -  GUI size, titles, filler slots |
 | &nbsp;&nbsp;[Localization](configuration/localization) | `messages/`  -  translating every message |
+| [Sell Wands](sellwands) | Configurable sell wands, anti-dupe protection and alerts |
 | [Shops](shops) | Shop system guides |
 | &nbsp;&nbsp;[Pagination](shops/pagination) | Per-item page assignment |
 | &nbsp;&nbsp;[Price IDs](shops/price-id) | Stable keys for dynamic pricing |
