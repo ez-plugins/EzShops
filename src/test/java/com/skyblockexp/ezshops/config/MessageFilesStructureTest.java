@@ -79,4 +79,48 @@ class MessageFilesStructureTest {
             assertNotNull(path(root, "shop.stock.gui." + key), "shop.stock.gui." + key);
         }
     }
+
+    @SuppressWarnings("unchecked")
+    private static void flatten(String prefix, Object node, Map<String, Object> out) {
+        if (node instanceof Map) {
+            for (Map.Entry<String, Object> e : ((Map<String, Object>) node).entrySet()) {
+                flatten(prefix.isEmpty() ? e.getKey() : prefix + "." + e.getKey(), e.getValue(), out);
+            }
+        } else {
+            out.put(prefix, node);
+        }
+    }
+
+    private static boolean hasEnglishWords(Object value) {
+        final String text = String.valueOf(value)
+                .replaceAll("&.", "").replaceAll("\\{[^}]*}", "").replaceAll("\\[[^]]*]", "");
+        return text.matches("(?s).*[A-Za-z]{2,}.*");
+    }
+
+    /** Regression tests for #81: messages_zh.yml must be fully translated. */
+    @org.junit.jupiter.api.Test
+    void chineseHasEveryEnglishKey() throws IOException {
+        final Map<String, Object> en = new java.util.LinkedHashMap<>();
+        final Map<String, Object> zh = new java.util.LinkedHashMap<>();
+        flatten("", load("en"), en);
+        flatten("", load("zh"), zh);
+        for (String key : en.keySet()) {
+            org.junit.jupiter.api.Assertions.assertTrue(zh.containsKey(key), "messages_zh.yml is missing " + key);
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void chineseValuesAreTranslated() throws IOException {
+        final Map<String, Object> en = new java.util.LinkedHashMap<>();
+        final Map<String, Object> zh = new java.util.LinkedHashMap<>();
+        flatten("", load("en"), en);
+        flatten("", load("zh"), zh);
+        for (Map.Entry<String, Object> entry : en.entrySet()) {
+            final Object english = entry.getValue();
+            if (hasEnglishWords(english)) {
+                org.junit.jupiter.api.Assertions.assertNotEquals(english, zh.get(entry.getKey()),
+                        "messages_zh.yml still has the English text for " + entry.getKey());
+            }
+        }
+    }
 }
