@@ -6,12 +6,14 @@ import com.skyblockexp.ezshops.teams.TeamStockManager;
 import com.skyblockexp.ezshops.teams.TeamTreasury;
 import com.skyblockexp.ezshops.teams.TeamsIntegration;
 import net.milkbowl.vault.economy.Economy;
+import org.bukkit.Bukkit;
 import org.bukkit.Server;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import java.lang.reflect.Field;
 import java.util.logging.Logger;
@@ -21,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -77,21 +80,24 @@ class TeamShopComponentTest {
         YamlConfiguration cfg = new YamlConfiguration();
         when(plugin.getConfig()).thenReturn(cfg);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("TeamShopComponentTest"));
-        Server server = mock(Server.class);
         BukkitScheduler scheduler = mock(BukkitScheduler.class);
-        when(plugin.getServer()).thenReturn(server);
-        when(server.getScheduler()).thenReturn(scheduler);
         PluginCommand teamshop = mock(PluginCommand.class);
         when(plugin.getCommand("teamshop")).thenReturn(teamshop);
 
-        component.enable(plugin);
+        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
+            Server server = mock(Server.class);
+            when(server.getVersion()).thenReturn("git-Paper-test");
+            bukkit.when(Bukkit::getServer).thenReturn(server);
+            bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+            component.enable(plugin);
+        }
 
         assertFalse(component.isEnabled());
         assertNull(component.getTeamsIntegration());
         assertNull(component.getTeamStockManager());
         assertNull(component.getTeamTreasury());
         assertNull(component.getTeamMarketManager());
-        // Command must still have an executor, and initialisation is retried later.
+        // Command must still have an executor, and initialisation is retried later via SchedulerAdapter (Folia-safe).
         verify(teamshop).setExecutor(any(CommandExecutor.class));
         verify(scheduler).runTask(eq(plugin), any(Runnable.class));
     }

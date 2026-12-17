@@ -113,11 +113,11 @@ public final class PlayerShopBrowseMenu implements Listener {
         if (slot < 0 || slot >= 54) return;
 
         if (slot == PREV_SLOT && browse.page() > 1) {
-            Bukkit.getScheduler().runTask(plugin, () -> open(player, browse.page() - 1));
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player, () -> open(player, browse.page() - 1));
             return;
         }
         if (slot == NEXT_SLOT && browse.page() < browse.totalPages()) {
-            Bukkit.getScheduler().runTask(plugin, () -> open(player, browse.page() + 1));
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player, () -> open(player, browse.page() + 1));
             return;
         }
         if (slot < PAGE_SIZE) {
@@ -128,7 +128,7 @@ public final class PlayerShopBrowseMenu implements Listener {
                 player.sendMessage(result.message());
                 if (result.success()) {
                     // Reopen the same page so stock status updates
-                    Bukkit.getScheduler().runTask(plugin, () -> open(player, browse.page()));
+                    com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player, () -> open(player, browse.page()));
                 }
             }
         }
