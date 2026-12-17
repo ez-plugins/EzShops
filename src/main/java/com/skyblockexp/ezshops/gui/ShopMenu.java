@@ -108,71 +108,73 @@ public class ShopMenu implements Listener {
     }
 
     public void refreshViewers() {
-        Runnable refreshTask = () -> {
-            ShopMenuLayout layout = pricingManager.getMenuLayout();
-            for (Player player : plugin.getServer().getOnlinePlayers()) {
-                InventoryView view = player.getOpenInventory();
-                if (view == null) {
-                    continue;
-                }
-                Inventory topInventory = view.getTopInventory();
-                if (topInventory == null) {
-                    continue;
-                }
-                if (!(topInventory.getHolder() instanceof AbstractShopMenuHolder holder)) {
-                    continue;
-                }
-                if (!holder.owner().equals(player.getUniqueId())) {
-                    continue;
-                }
-
-                if (holder instanceof FlatShopMenuHolder) {
-                    int islandLevel = resolvePlayerIslandLevel(player);
-                    inventoryComposer.openFlatMenu(player, islandLevel, ignoreIslandRequirements);
-                    continue;
-                }
-
-                if (holder instanceof MainShopMenuHolder) {
-                    openMainMenu(player);
-                    continue;
-                }
-
-                if (holder instanceof CategoryShopMenuHolder categoryHolder) {
-                    ShopMenuLayout.Category category = findCategoryById(layout, categoryHolder.category().id());
-                    if (category != null) {
-                        int islandLevel = resolvePlayerIslandLevel(player);
-                        inventoryComposer.openCategoryMenu(player, category, categoryHolder.page(), islandLevel,
-                                ignoreIslandRequirements);
-                    } else {
-                        openMainMenu(player);
-                    }
-                    continue;
-                }
-
-                if (holder instanceof QuantityShopMenuHolder quantityHolder) {
-                    ShopMenuLayout.Category category =
-                            findCategoryById(layout, quantityHolder.category().id());
-                    ShopMenuLayout.Item item = category != null
-                            ? findItemById(category, quantityHolder.item().id())
-                            : null;
-                    if (category != null && item != null) {
-                        int islandLevel = resolvePlayerIslandLevel(player);
-                        inventoryComposer.openQuantityMenu(player, category, item, quantityHolder.type(),
-                                islandLevel, ignoreIslandRequirements);
-                    } else if (category != null) {
-                        int islandLevel = resolvePlayerIslandLevel(player);
-                        inventoryComposer.openCategoryMenu(player, category, islandLevel, ignoreIslandRequirements);
-                    } else {
-                        openMainMenu(player);
-                    }
-                }
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            if (!CompatibilityUtil.isFolia() && Bukkit.isPrimaryThread()) {
+                refreshViewer(player);
+            } else {
+                // Folia: inventory access must happen on the player's own region thread.
+                com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player,
+                        () -> refreshViewer(player));
             }
-        };
+        }
+    }
 
-        if (Bukkit.isPrimaryThread()) {
-            refreshTask.run();
-        } else {
-            com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, refreshTask);
+    private void refreshViewer(Player player) {
+        ShopMenuLayout layout = pricingManager.getMenuLayout();
+        InventoryView view = player.getOpenInventory();
+        if (view == null) {
+            return;
+        }
+        Inventory topInventory = view.getTopInventory();
+        if (topInventory == null) {
+            return;
+        }
+        if (!(topInventory.getHolder() instanceof AbstractShopMenuHolder holder)) {
+            return;
+        }
+        if (!holder.owner().equals(player.getUniqueId())) {
+            return;
+        }
+
+        if (holder instanceof FlatShopMenuHolder) {
+            int islandLevel = resolvePlayerIslandLevel(player);
+            inventoryComposer.openFlatMenu(player, islandLevel, ignoreIslandRequirements);
+            return;
+        }
+
+        if (holder instanceof MainShopMenuHolder) {
+            openMainMenu(player);
+            return;
+        }
+
+        if (holder instanceof CategoryShopMenuHolder categoryHolder) {
+            ShopMenuLayout.Category category = findCategoryById(layout, categoryHolder.category().id());
+            if (category != null) {
+                int islandLevel = resolvePlayerIslandLevel(player);
+                inventoryComposer.openCategoryMenu(player, category, categoryHolder.page(), islandLevel,
+                        ignoreIslandRequirements);
+            } else {
+                openMainMenu(player);
+            }
+            return;
+        }
+
+        if (holder instanceof QuantityShopMenuHolder quantityHolder) {
+            ShopMenuLayout.Category category =
+                    findCategoryById(layout, quantityHolder.category().id());
+            ShopMenuLayout.Item item = category != null
+                    ? findItemById(category, quantityHolder.item().id())
+                    : null;
+            if (category != null && item != null) {
+                int islandLevel = resolvePlayerIslandLevel(player);
+                inventoryComposer.openQuantityMenu(player, category, item, quantityHolder.type(),
+                        islandLevel, ignoreIslandRequirements);
+            } else if (category != null) {
+                int islandLevel = resolvePlayerIslandLevel(player);
+                inventoryComposer.openCategoryMenu(player, category, islandLevel, ignoreIslandRequirements);
+            } else {
+                openMainMenu(player);
+            }
         }
     }
 
@@ -241,7 +243,7 @@ public class ShopMenu implements Listener {
             return;
         }
         if (ShopInventoryComposer.ACTION_OPEN_MAIN_MENU.equalsIgnoreCase(action)) {
-            com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, () -> openMainMenu(player));
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player, () -> openMainMenu(player));
             return;
         }
         if (ShopInventoryComposer.ACTION_PLAY_SOUND.equalsIgnoreCase(action)) {
@@ -259,7 +261,7 @@ public class ShopMenu implements Listener {
             if (cmd != null) {
                 player.closeInventory();
                 String resolved = cmd.replace("{player}", player.getName());
-                com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin,
+                com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player,
                         () -> player.performCommand(resolved));
             }
             return;
@@ -289,14 +291,14 @@ public class ShopMenu implements Listener {
         }
 
         if (ShopInventoryComposer.ACTION_BACK.equalsIgnoreCase(action)) {
-            com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin,
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player,
                     () -> openParentOrMainMenu(player, categoryHolder.category()));
             return;
         }
 
         if (ShopInventoryComposer.ACTION_PREVIOUS.equalsIgnoreCase(action)) {
             if (categoryHolder.hasPreviousPage()) {
-                com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, () -> inventoryComposer.openCategoryMenu(
+                com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player, () -> inventoryComposer.openCategoryMenu(
                         player, categoryHolder.category(), categoryHolder.page() - 1, resolvePlayerIslandLevel(player),
                         ignoreIslandRequirements));
             }
@@ -305,7 +307,7 @@ public class ShopMenu implements Listener {
 
         if (ShopInventoryComposer.ACTION_NEXT.equalsIgnoreCase(action)) {
             if (categoryHolder.hasNextPage()) {
-                com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, () -> inventoryComposer.openCategoryMenu(
+                com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player, () -> inventoryComposer.openCategoryMenu(
                         player, categoryHolder.category(), categoryHolder.page() + 1, resolvePlayerIslandLevel(player),
                         ignoreIslandRequirements));
             }
@@ -332,7 +334,7 @@ public class ShopMenu implements Listener {
         String action = CompatibilityUtil.get(container, actionKey, PersistentDataType.STRING);
         if (ShopInventoryComposer.ACTION_PREVIOUS.equalsIgnoreCase(action)) {
             if (holder.hasPreviousPage()) {
-                com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin,
+                com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player,
                         () -> inventoryComposer.populateFlatMenu(holder, holder.page() - 1,
                                 resolvePlayerIslandLevel(player), ignoreIslandRequirements));
             }
@@ -341,7 +343,7 @@ public class ShopMenu implements Listener {
 
         if (ShopInventoryComposer.ACTION_NEXT.equalsIgnoreCase(action)) {
             if (holder.hasNextPage()) {
-                com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin,
+                com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player,
                         () -> inventoryComposer.populateFlatMenu(holder, holder.page() + 1,
                                 resolvePlayerIslandLevel(player), ignoreIslandRequirements));
             }
@@ -371,7 +373,7 @@ public class ShopMenu implements Listener {
         event.setCancelled(true);
         pendingCustomInputs.remove(playerId);
 
-        com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin,
+        com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, event.getPlayer(),
                 () -> handleCustomTransactionInput(event.getPlayer(), pending, event.getMessage()));
     }
 
@@ -418,7 +420,7 @@ public class ShopMenu implements Listener {
                     player.closeInventory();
                     plugin.getServer().dispatchCommand(player, commandToRun);
                 } else {
-                    com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, () -> openCategory(player, category));
+                    com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player, () -> openCategory(player, category));
                 }
                 return;
             }
@@ -430,7 +432,7 @@ public class ShopMenu implements Listener {
             PersistentDataContainer container) {
         String action = CompatibilityUtil.get(container, actionKey, PersistentDataType.STRING);
         if (ShopInventoryComposer.ACTION_BACK.equalsIgnoreCase(action)) {
-            com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, () -> openCategory(player, holder.category()));
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player, () -> openCategory(player, holder.category()));
             return;
         }
 
@@ -468,7 +470,7 @@ public class ShopMenu implements Listener {
                 player.sendMessage(guiMessages.common().itemCannotBePurchased());
                 return;
             }
-            com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin,
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player,
                     () -> openQuantityMenu(player, category, item, ShopTransactionType.BUY));
             return;
         }
@@ -478,7 +480,7 @@ public class ShopMenu implements Listener {
             return;
         }
 
-        com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin,
+        com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player,
                 () -> openQuantityMenu(player, category, item, ShopTransactionType.SELL));
     }
 
@@ -619,7 +621,7 @@ public class ShopMenu implements Listener {
         }
 
         int islandLevel = resolvePlayerIslandLevel(player);
-        com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin,
+        com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player,
                 () -> openQuantityMenu(player, category, item, holder.type(), islandLevel));
     }
 

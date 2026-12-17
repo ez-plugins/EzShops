@@ -61,7 +61,7 @@ public class TransactionHookService {
             formatted.add(replaced);
         }
 
-        com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, () -> {
+        Runnable dispatchTask = () -> {
             boolean effectiveConsole = runAsConsole;
             if (!effectiveConsole) {
                 // require explicit permission to run commands as the player
@@ -86,7 +86,11 @@ public class TransactionHookService {
 
             for (String finalCmd : formatted) {
                 try {
-                    if (effectiveConsole) {
+                    if (effectiveConsole && !runAsConsole) {
+                        // Permission fallback: we are on the player's thread, console needs the global one.
+                        com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, () ->
+                                plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), finalCmd));
+                    } else if (effectiveConsole) {
                         CommandSender console = plugin.getServer().getConsoleSender();
                         plugin.getServer().dispatchCommand(console, finalCmd);
                     } else {
@@ -96,7 +100,16 @@ public class TransactionHookService {
                     plugin.getLogger().log(Level.WARNING, "Failed to dispatch hook command: " + ex.getMessage(), ex);
                 }
             }
-        });
+        };
+
+        // Console-only hooks run on the global/main thread. Hooks that involve the player
+        // (permission check, messaging, dispatch as player) must run on the player's own
+        // thread so they are safe on Folia.
+        if (runAsConsole || player == null) {
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(plugin, dispatchTask);
+        } else {
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(plugin, player, dispatchTask);
+        }
     }
 
     private String replaceTokens(Player player, String input, java.util.Map<String, String> tokens) {

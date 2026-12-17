@@ -1,6 +1,8 @@
 package com.skyblockexp.ezshops.common;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -46,6 +48,50 @@ public final class SchedulerAdapter {
         }
         BukkitTask bt = Bukkit.getScheduler().runTask(plugin, task);
         return bukkitHandle(bt);
+    }
+
+    /**
+     * Schedules a one-shot task on the thread that owns the given entity. On Folia this is the
+     * entity's region thread (required for inventory, teleport and most player API calls); on
+     * other platforms it is the main thread. If the entity is removed before the task runs, the
+     * task is silently dropped on Folia.
+     *
+     * @param plugin the owning plugin
+     * @param entity the entity (usually a player) the task touches
+     * @param task   the runnable to execute
+     * @return a handle that can be used to cancel the task, or {@code null}-safe no-op handle if
+     *         the arguments are invalid
+     */
+    public static TaskHandle runForEntity(Plugin plugin, Entity entity, Runnable task) {
+        if (plugin == null || entity == null || task == null) {
+            return noopHandle();
+        }
+        if (FOLIA) {
+            Object scheduled = entity.getScheduler().run(plugin, st -> task.run(), null);
+            return scheduled == null ? noopHandle() : foliaHandle(scheduled);
+        }
+        return runTask(plugin, task);
+    }
+
+    /**
+     * Schedules a one-shot task on the thread that owns the region containing the given
+     * location. On Folia this is the region thread (required for block access); on other
+     * platforms it is the main thread.
+     *
+     * @param plugin   the owning plugin
+     * @param location the location whose region the task touches
+     * @param task     the runnable to execute
+     * @return a handle that can be used to cancel the task
+     */
+    public static TaskHandle runAtLocation(Plugin plugin, Location location, Runnable task) {
+        if (plugin == null || location == null || location.getWorld() == null || task == null) {
+            return noopHandle();
+        }
+        if (FOLIA) {
+            Object scheduled = Bukkit.getRegionScheduler().run(plugin, location, st -> task.run());
+            return foliaHandle(scheduled);
+        }
+        return runTask(plugin, task);
     }
 
     /**
@@ -112,6 +158,20 @@ public final class SchedulerAdapter {
     // -------------------------------------------------------------------------
     // Internal handle factories
     // -------------------------------------------------------------------------
+
+    private static TaskHandle noopHandle() {
+        return new TaskHandle() {
+            @Override
+            public void cancel() {
+                // nothing was scheduled
+            }
+
+            @Override
+            public boolean isCancelled() {
+                return true;
+            }
+        };
+    }
 
     private static TaskHandle bukkitHandle(BukkitTask bt) {
         return new TaskHandle() {

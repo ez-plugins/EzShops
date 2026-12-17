@@ -1,6 +1,7 @@
 package com.skyblockexp.ezshops.bootstrap;
 
 import com.skyblockexp.ezshops.EzShopsPlugin;
+import com.skyblockexp.ezshops.common.SchedulerAdapter;
 import com.skyblockexp.ezshops.gui.teams.TeamDashboardGui;
 import com.skyblockexp.ezshops.gui.teams.TeamGuiListener;
 import com.skyblockexp.ezshops.gui.teams.TeamMarketGui;
@@ -54,7 +55,7 @@ public final class TeamShopComponent implements PluginComponent {
             // The team provider (e.g. Better Teams) may register its service after EzShops
             // enables. Keep /teamshop answering and retry once all plugins have finished loading.
             registerUnavailableCommand(plugin);
-            plugin.getServer().getScheduler().runTask(plugin, () -> retryEnable(plugin, cfg));
+            SchedulerAdapter.runTask(plugin, () -> retryEnable(plugin, cfg));
             return;
         }
 

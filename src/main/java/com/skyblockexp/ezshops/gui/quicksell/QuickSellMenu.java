@@ -189,7 +189,7 @@ public class QuickSellMenu implements Listener {
         // Allow the drag; schedule a price refresh for the next tick
         Plugin ezShopsPlugin = Bukkit.getPluginManager().getPlugin("EzShops");
         if (ezShopsPlugin != null) {
-            com.skyblockexp.ezshops.common.SchedulerAdapter.runTask(ezShopsPlugin,
+            com.skyblockexp.ezshops.common.SchedulerAdapter.runForEntity(ezShopsPlugin, player,
                     () -> refreshPriceDisplay(topInv, player));
         }
     }

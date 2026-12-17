@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Folia: plugin failed to enable without a TeamsAPI provider** ([#103](https://github.com/ez-plugins/EzShops/issues/103)) — the deferred team shop retry used the legacy `BukkitScheduler`, which throws `UnsupportedOperationException` on Folia. It now goes through `SchedulerAdapter`, so EzShops starts normally with TeamsAPI absent on Paper, Spigot and Folia.
+- **Folia: player-bound work ran on the wrong thread** — shop menu navigation, quantity/custom-amount menus, quick-sell refreshes, sign-shop and player-shop setup, the player-shop browse menu (which still used `BukkitScheduler`), transaction hook commands and live menu refreshes now run on the owning player's region thread via the new `SchedulerAdapter.runForEntity`; sign data writes use `SchedulerAdapter.runAtLocation`. Behaviour on Paper/Spigot is unchanged.
+
 ## [2.6.0] - 2026-12-14
 
 ### Added
