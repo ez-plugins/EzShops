@@ -4,8 +4,8 @@ Examples — unified storage block
 ```yaml
 player-shops:
   storage:
-    # one of: jaloquent | mysql | sqlite
-    type: jaloquent
+    # one of: yaml | jaloquent | mysql
+    type: yaml
 
     # Common option for table prefix used by SQL backends
     table-prefix: "ez_"
@@ -17,11 +17,6 @@ player-shops:
       database: minecraft
       username: root
       password: "secret"
-
-    # SQLite configuration (used when type = sqlite)
-    sqlite:
-      # Path to the SQLite file (relative or absolute)
-      file: plugins/EzShops/ezshops.sqlite
 
     # Jaloquent configuration (used when type = jaloquent)
     # Provide a full JDBC URL or host/port/database below.
@@ -35,11 +30,10 @@ player-shops:
 ```
 
 Notes:
-- `jaloquent` is the recommended default. The adapter preserves the same
-  table schema and YAML item-serialization used historically by the MySQL
-  backend and uses JDBC under the hood.
-- If the configured backend cannot be initialised at startup the plugin will
-  automatically fall back to the YAML file backend (`player-shops.yml`).
+- New installations default to `yaml`. Player shops use `player-shops.yml` and
+  shop transaction history uses `transactions.yml`.
+- If a SQL-backed repository fails to initialise at startup, it uses YAML for
+  that server run. Existing backend settings are preserved.
 - If you use a custom JDBC driver or a non-MySQL database, ensure the driver
   is accessible to the plugin; the bundled Jaloquent integration covers the
   typical MySQL case.
@@ -156,7 +150,7 @@ player-shops:
 
 ### Storage Backend
 
-By default EzShops uses the `jaloquent` backend (recommended). The plugin bundles Jaloquent and a MySQL JDBC driver by default so no server-side JDBC driver installation is required in most cases. If the configured backend cannot be initialised at startup the plugin will automatically fall back to the YAML file backend (`player-shops.yml`).
+New installations use YAML for player shops and shop transaction history. Existing installations retain their configured backend. If a SQL-backed repository fails to initialise at startup, EzShops logs the failure and uses its YAML file for that server run. Records written to YAML during that run stay in YAML if SQL is available on a later startup.
 
 Unified database configuration
 -----------------------------
@@ -181,7 +175,7 @@ database:
   table-prefix: "ez_"
 ```
 
-Example — Jaloquent (default):
+Example — Jaloquent:
 
 ```yaml
 player-shops:

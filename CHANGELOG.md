@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.2] - 2026-12-20
+
+### Fixed
+- Default transaction storage to YAML and fall back to YAML when SQL initialization fails.
+
+### Changed
+- Update player shop listing screenshots and documentation.
+
+### Upgrade notes
+- Existing explicit storage settings are preserved. Set player-shops.storage.type to yaml to use YAML directly.
+
 ## [2.6.1] - 2026-12-17
 
 Recommended for all **Folia** (and Folia fork) servers. No changes for Paper/Spigot servers.

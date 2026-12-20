@@ -67,14 +67,12 @@ player-shops:
   # Recognized first-line tokens that trigger a player shop sign.
   headers:
     - "[playershop]"
-  # Storage backend for player shop data. Choose one `type` and configure
-  # the matching section below. Supported types: jaloquent, mysql, sqlite
-  # Default: jaloquent (recommended). If the configured backend cannot be
-  # initialised at startup the plugin will fall back to the YAML file backend
-  # (`player-shops.yml`).
+  # Storage backend for player shops and shop transaction history. Choose one `type` and configure
+  # the matching section below. Supported types: yaml, jaloquent, mysql.
+  # YAML is the default and stores data in player-shops.yml and transactions.yml.
+  # If SQL is unavailable during startup, the affected repository uses YAML.
   storage:
-    # one of: jaloquent | mysql | sqlite
-    type: jaloquent
+    type: yaml
 
     # Common optional settings that apply to most JDBC-backed backends.
     # If provided, these are used to build a JDBC URL when a full `url` is
@@ -88,13 +86,6 @@ player-shops:
       database: minecraft
       username: root
       password: ""
-
-    # SQLite configuration (used when storage.type = sqlite)
-    # The plugin will create the file if it does not exist.
-    sqlite:
-      # Path to the SQLite database file relative to the server working dir
-      # or absolute path. Example: plugins/EzShops/ezshops.sqlite
-      file: plugins/EzShops/ezshops.sqlite
 
     # Jaloquent configuration (used when storage.type = jaloquent)
     # Jaloquent is an ORM-style wrapper that uses a JDBC connection under the

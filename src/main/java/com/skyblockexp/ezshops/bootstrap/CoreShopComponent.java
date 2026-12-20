@@ -1,7 +1,10 @@
 package com.skyblockexp.ezshops.bootstrap;
 
-import com.skyblockexp.ezshops.shop.ShopTransactionPersistenceListener;
+import com.skyblockexp.ezshops.config.DatabaseConfig;
+import com.skyblockexp.ezshops.database.jaloquent.JaloquentTransactionRepository;
 import com.skyblockexp.ezshops.repository.transaction.TransactionRepository;
+import com.skyblockexp.ezshops.repository.yml.YmlTransactionRepository;
+import com.skyblockexp.ezshops.shop.ShopTransactionPersistenceListener;
 
 import com.skyblockexp.ezshops.shop.command.PriceCommand;
 import com.skyblockexp.ezshops.shop.command.PricingAdminCommand;
@@ -97,25 +100,7 @@ public CoreShopComponent(Economy economy) {
         // Hook service for executing commands on buy/sell
         com.skyblockexp.ezshops.hook.TransactionHookService hookService = new com.skyblockexp.ezshops.hook.TransactionHookService(plugin);
         transactionService.setTransactionHookService(hookService);
-        // Transaction persistence: create a repository and listener if configured.
-        try {
-            com.skyblockexp.ezshops.repository.transaction.TransactionRepository txRepo = null;
-            String type = plugin.getConfig().getString("player-shops.storage.type", "yaml");
-            if ("jaloquent".equalsIgnoreCase(type) || "mysql".equalsIgnoreCase(type)) {
-                java.util.Map<String, String> cfg = com.skyblockexp.ezshops.config.DatabaseConfig.from(plugin.getConfig());
-                txRepo = new com.skyblockexp.ezshops.database.jaloquent.JaloquentTransactionRepository(cfg);
-                plugin.getLogger().info("Shop transactions: using SQL-backed transaction repository.");
-            } else {
-                txRepo = new com.skyblockexp.ezshops.repository.yml.YmlTransactionRepository(plugin.getDataFolder());
-                plugin.getLogger().info("Shop transactions: using YAML transaction repository.");
-            }
-            ShopTransactionPersistenceListener listener = new ShopTransactionPersistenceListener(txRepo);
-            this.transactionRepository = txRepo;
-            this.transactionPersistenceListener = listener;
-            registerListener(plugin.getServer().getPluginManager(), listener);
-        } catch (Exception ex) {
-            plugin.getLogger().severe("Failed to initialise transaction repository: " + ex.getMessage());
-        }
+        enableTransactionPersistence(plugin);
         // Wire TeamsAPI integration if available
         if (teamsIntegration != null && teamTreasury != null) {
             double split = plugin.getConfig().getDouble("teams-integration.treasury-split", 0.05);
@@ -343,6 +328,36 @@ public CoreShopComponent(Economy economy) {
             this.sellCommand = new SellCommand(null, messageConfiguration.commands().sell(), false);
             plugin.getCommand("sell").setExecutor(this.sellCommand);
         }
+    }
+
+    private void enableTransactionPersistence(EzShopsPlugin plugin) {
+        try {
+            transactionRepository = createTransactionRepository(plugin);
+            transactionPersistenceListener = new ShopTransactionPersistenceListener(transactionRepository);
+            registerListener(plugin.getServer().getPluginManager(), transactionPersistenceListener);
+        } catch (RuntimeException ex) {
+            plugin.getLogger().severe("Failed to initialise transaction repository: " + ex.getMessage());
+        }
+    }
+
+    private TransactionRepository createTransactionRepository(EzShopsPlugin plugin) {
+        String type = plugin.getConfig().getString("player-shops.storage.type", "yaml");
+        if ("jaloquent".equalsIgnoreCase(type) || "mysql".equalsIgnoreCase(type)) {
+            try {
+                JaloquentTransactionRepository repository =
+                        new JaloquentTransactionRepository(DatabaseConfig.from(plugin.getConfig()));
+                repository.initialize();
+                plugin.getLogger().info("Shop transactions: using SQL-backed transaction repository.");
+                return repository;
+            } catch (Exception ex) {
+                plugin.getLogger().warning("Failed to initialise SQL transaction storage; falling back to YAML. "
+                        + ex.getMessage());
+            }
+        }
+
+        YmlTransactionRepository repository = new YmlTransactionRepository(plugin.getDataFolder());
+        plugin.getLogger().info("Shop transactions: using YAML transaction repository.");
+        return repository;
     }
 
     private void registerListener(PluginManager pluginManager, Listener listener) {
