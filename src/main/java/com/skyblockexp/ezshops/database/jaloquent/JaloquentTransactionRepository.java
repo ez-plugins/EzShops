@@ -81,13 +81,18 @@ public final class JaloquentTransactionRepository implements TransactionReposito
         TableRegistry.register(tablePrefix + "players", tablePrefix + "players", playerCols);
     }
 
+    /** Verifies the configured connection and prepares the schema before accepting transactions. */
+    public synchronized void initialize() throws Exception {
+        if (migrated) {
+            return;
+        }
+        SqlMigrationRunner.applyMigrations(config);
+        migrated = true;
+    }
+
     @Override
     public synchronized void record(TransactionRecord record) throws Exception {
-        if (!migrated) {
-            // Lazy so that constructing the repository never opens a connection.
-            SqlMigrationRunner.applyMigrations(config);
-            migrated = true;
-        }
+        initialize();
         txRepo.transaction(() -> {
             // ensure player exists
             if (record.getPlayer() != null) {

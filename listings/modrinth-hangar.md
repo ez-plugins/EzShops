@@ -37,8 +37,9 @@ Check our latest project: [PvPIndex]([https://pvpindex.com/](https://modrinth.co
 - **Sell boosts**: Option for sell boosts through integration with our [EzBoost plugin](https://modrinth.com/plugin/ezboost) - see the [EzBoost integration docs](https://ez-plugins.github.io/EzShops/integrations/ezboost).
 - **API Ready:** Integrate with other plugins or custom features using the robust ShopPriceService API.
 
-![Category Menu](https://i.ibb.co/XvgPdSZ/ez-shops-category.png)
-![Item Overview](https://i.ibb.co/0yYvMjQf/ez-shops-item-overview.png)
+![EzShops server shop menu in Minecraft](https://raw.githubusercontent.com/ez-plugins/EzShops/main/listings/images/ezshops-listing-card.png)
+
+![EzShops stock market catalog in Minecraft](https://raw.githubusercontent.com/ez-plugins/EzShops/main/listings/images/ezshops-stock-listing-card.png)
 
 ---
 
@@ -88,8 +89,11 @@ Full setup and config details: [Configuration Guide](https://ez-plugins.github.i
 
 ![Sign Shops](https://i.ibb.co/0RFSYmLC/ez-shops-sign-shops.png)
 ![Sign Setup GUI](https://i.ibb.co/0RLw862m/ez-shops-sign-setup-gui.png)
-![Player Shop Setup](https://i.ibb.co/6cWJNW5w/ez-shops-player-setup.png)
-![Player Shop Sign](https://i.ibb.co/bjsBpvpN/ez-shops-player-shop-sign.png)
+![Player shop chest signs](https://raw.githubusercontent.com/ez-plugins/EzShops/main/listings/images/player-shop-signs-original.png)
+
+![Player shop browser](https://raw.githubusercontent.com/ez-plugins/EzShops/main/listings/images/player-shop-browser-original.png)
+
+![Player shop setup menu](https://raw.githubusercontent.com/ez-plugins/EzShops/main/listings/images/player-shop-setup-original.png)
 
 ---
 

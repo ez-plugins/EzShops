@@ -62,15 +62,19 @@ public abstract class AbstractEzShopsTest {
      * skipped, then calls {@link JavaPlugin#init} to properly initialise the instance.</p>
      */
     protected <T extends JavaPlugin> T loadPlugin(Class<T> pluginClass) {
+        return loadPlugin(pluginClass, null);
+    }
+
+    protected <T extends JavaPlugin> T loadPlugin(Class<T> pluginClass, String configYaml) {
         try {
             PluginDescriptionFile description;
             try (InputStream is = pluginClass.getResourceAsStream("/plugin.yml")) {
                 description = new PluginDescriptionFile(is);
             }
             File dataFolder = Files.createTempDirectory("test-plugin-" + description.getName()).toFile();
-            // Keep tests off real databases: the bundled default storage type is jaloquent (MySQL).
-            Files.writeString(new File(dataFolder, "config.yml").toPath(),
-                    "player-shops:\n  storage:\n    type: yaml\n");
+            if (configYaml != null) {
+                Files.writeString(new File(dataFolder, "config.yml").toPath(), configYaml);
+            }
             @SuppressWarnings("unchecked")
             T plugin = (T) getUnsafe().allocateInstance(pluginClass);
             plugin.init(server, description, dataFolder, new File(""),
