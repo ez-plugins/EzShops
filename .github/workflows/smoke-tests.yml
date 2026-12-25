@@ -178,13 +178,16 @@ jobs:
           cd server
           java -jar server.jar --nogui &
           SERVER_PID=$!
-          # Wait up to 120 s for EzShops to appear in the log, then stop early
+          # Wait up to 120 s for startup to finish. EzShops shows up in the log long
+          # before it is enabled, and stopping mid-startup breaks the enable.
           for i in $(seq 1 60); do
             sleep 2
-            if [ -f logs/latest.log ] && grep -qi "ezshops" logs/latest.log; then
+            if [ -f logs/latest.log ] && grep -q 'Done (' logs/latest.log; then
               break
             fi
           done
+          # Give tasks scheduled for after startup a moment to run.
+          sleep 5
 
           # Graceful shutdown first. SIGINT maps better to console Ctrl+C and
           # avoids noisy ThreadDeath traces seen with abrupt termination.
@@ -210,6 +213,21 @@ jobs:
             echo "EzShops was not recognised by the server"
             cat logs/latest.log
             exit 1
+          fi
+          if ! grep -q 'Done (' logs/latest.log; then
+            echo "The server did not finish starting"
+            cat logs/latest.log
+            exit 1
+          fi
+          # Folia refuses to load Vault 1.7.3, so EzShops cannot be enabled there.
+          if ! grep -q "Enabling EzShops" logs/latest.log; then
+            if [ "${{ matrix.project }}" = "folia" ]; then
+              echo "::warning::EzShops was not enabled on Folia (Vault does not load); only the jar was checked."
+            else
+              echo "EzShops was never enabled"
+              cat logs/latest.log
+              exit 1
+            fi
           fi
           # Any unhandled exception during onEnable would produce this line.
           if grep -q "Error occurred while enabling EzShops" logs/latest.log 2>/dev/null; then
