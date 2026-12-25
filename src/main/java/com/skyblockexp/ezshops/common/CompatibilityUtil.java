@@ -10,7 +10,7 @@ import org.bukkit.plugin.Plugin;
 
 /**
  * Utility class for handling compatibility across different server implementations
- * (Paper, Spigot, Bukkit) and Minecraft versions (1.7-1.21).
+ * (Paper, Spigot, Bukkit) and Minecraft versions (1.20.4-26.4).
  * 
  * Provides detection of server capabilities and compatibility wrappers for APIs
  * that differ by platform or version.

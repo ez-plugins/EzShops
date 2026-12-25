@@ -1,6 +1,6 @@
 ## EzShops – The Ultimate Minecraft Shop Plugin
 
-**EzShops** is the all-in-one shop solution for Minecraft servers, offering advanced shop menus, dynamic pricing, sign trading, player marketplaces, and seamless API integrations. Designed for Paper, Purpur, Spigot, and Bukkit (1.7–26.1+), EzShops empowers server owners to deliver a polished, feature-rich economy experience with minimal setup.
+**EzShops** is the all-in-one shop solution for Minecraft servers, offering advanced shop menus, dynamic pricing, sign trading, player marketplaces, and seamless API integrations. Designed for Paper, Purpur, Spigot, and Bukkit (1.20.4–26.4), EzShops empowers server owners to deliver a polished, feature-rich economy experience with minimal setup.
 
 Check our latest project: [PvPIndex]([https://pvpindex.com/](https://modrinth.com/plugin/pvpindex-battle))
 

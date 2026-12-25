@@ -44,7 +44,7 @@ Thank you for your interest in contributing to EzShops! We welcome contributions
 ### Requirements
 - Java 17 or higher
 - Maven 3.6+
-- A test server (Paper/Spigot 1.17+)
+- A test server (Paper/Spigot 1.20.4–26.4)
 - Vault and an economy plugin for testing
 
 ### Building from Source

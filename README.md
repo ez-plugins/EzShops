@@ -9,7 +9,7 @@
 [![Docs](https://github.com/ez-plugins/EzShops/actions/workflows/docs.yml/badge.svg)](https://ez-plugins.github.io/EzShops)
 [![Modrinth](https://img.shields.io/modrinth/v/zaW55ehx?label=modrinth&color=00AF5C)](https://modrinth.com/plugin/ezshops)
 
-**EzShops** is a modern, feature-rich Minecraft shop plugin for Paper 1.21+ servers. It provides guided storefront menus, dynamic pricing, rotating daily specials, sign shop mirroring, player-run marketplaces, a live stock market system, and team-based shop bonuses via [TeamsAPI](https://modrinth.com/plugin/teams-api).
+**EzShops** is a modern, feature-rich Minecraft shop plugin for Paper 1.20.4–26.4 servers. It provides guided storefront menus, dynamic pricing, rotating daily specials, sign shop mirroring, player-run marketplaces, a live stock market system, and team-based shop bonuses via [TeamsAPI](https://modrinth.com/plugin/teams-api).
 
 ---
 
@@ -28,8 +28,8 @@
 ---
 
 ## 📦 Requirements
-- Java 21 or higher ([Adoptium](https://adoptium.net/)); Java 25 for Minecraft 26.x servers
-- Paper / Purpur / Folia 1.21.4 and newer (smoke-tested up to Paper 26.4)
+- Java 17 for Minecraft 1.20.4, Java 21 for 1.20.5–1.21.x, Java 25 for 26.x ([Adoptium](https://adoptium.net/))
+- Paper / Purpur / Folia, Minecraft 1.20.4–26.4
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) + a compatible economy plugin
 - *(Optional)* [TeamsAPI ≥ 1.4.1](https://modrinth.com/plugin/teams-api) for team shop features
 
