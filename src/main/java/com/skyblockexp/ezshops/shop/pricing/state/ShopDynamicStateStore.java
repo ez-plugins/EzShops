@@ -61,12 +61,12 @@ public final class ShopDynamicStateStore {
         return save("Failed to save dynamic shop pricing data");
     }
 
-    public void saveMultiplier(String priceKey, double multiplier) {
+    public synchronized void saveMultiplier(String priceKey, double multiplier) {
         configuration.set(priceKey, multiplier);
         save("Failed to save dynamic shop pricing data");
     }
 
-    public void saveRotationOption(String rotationId, String optionId) {
+    public synchronized void saveRotationOption(String rotationId, String optionId) {
         ConfigurationSection rotationSection = configuration.getConfigurationSection("rotations");
         if (rotationSection == null) {
             rotationSection = configuration.createSection("rotations");

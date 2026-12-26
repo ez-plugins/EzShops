@@ -62,7 +62,7 @@ public final class PlayerShopSetupMenu implements Listener {
         this.manager = Objects.requireNonNull(manager, "manager");
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.messages = configuration.messages();
-        this.openMenus = new HashMap<>();
+        this.openMenus = new java.util.concurrent.ConcurrentHashMap<>();
         this.pendingInputs = new ConcurrentHashMap<>();
     }
 

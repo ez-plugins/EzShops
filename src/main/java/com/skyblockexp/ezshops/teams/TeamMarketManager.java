@@ -1,5 +1,6 @@
 package com.skyblockexp.ezshops.teams;
 
+import com.skyblockexp.ezshops.common.SchedulerAdapter;
 import com.skyblockexp.teamsapi.api.TeamsAPI;
 import com.skyblockexp.teamsapi.model.TeamRole;
 import net.milkbowl.vault.economy.Economy;
@@ -10,10 +11,12 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 /**
@@ -42,14 +45,15 @@ public final class TeamMarketManager {
     private final TeamsIntegration teamsIntegration;
 
     /** In-memory cache: teamId → (listingId → listing). */
-    private final Map<UUID, Map<UUID, TeamMarketListing>> listings = new HashMap<>();
+    private final Map<UUID, Map<UUID, TeamMarketListing>> listings = new ConcurrentHashMap<>();
+    private final Plugin plugin;
 
-    public TeamMarketManager(File pluginDataFolder, Economy economy,
-                             TeamsIntegration teamsIntegration, Logger logger) {
-        this.dataDir = new File(pluginDataFolder, "team-market");
+    public TeamMarketManager(Plugin plugin, Economy economy, TeamsIntegration teamsIntegration) {
+        this.plugin = plugin;
+        this.dataDir = new File(plugin.getDataFolder(), "team-market");
         this.economy = economy;
         this.teamsIntegration = teamsIntegration;
-        this.logger = logger;
+        this.logger = plugin.getLogger();
         if (!this.dataDir.exists()) this.dataDir.mkdirs();
     }
 
@@ -185,7 +189,7 @@ public final class TeamMarketManager {
         toReturn.setAmount(listing.quantity());
         Player onlineSeller = Bukkit.getPlayer(listing.sellerUuid());
         if (onlineSeller != null && onlineSeller.isOnline()) {
-            onlineSeller.getInventory().addItem(toReturn);
+            returnToSeller(onlineSeller, toReturn);
             if (!isSeller) {
                 onlineSeller.sendMessage(org.bukkit.ChatColor.YELLOW
                         + "Your team market listing of " + listing.quantity() + "x "
@@ -195,12 +199,26 @@ public final class TeamMarketManager {
             // Store in offline drop — log it, drop at world spawn as last resort
             logger.warning("[EzShops] Seller " + listing.sellerUuid()
                     + " is offline; dropping returned item at world spawn.");
-            var world = Bukkit.getWorlds().get(0);
-            world.dropItemNaturally(world.getSpawnLocation(), toReturn);
+            dropAtSpawn(toReturn);
         }
 
         removeListing(listing);
         return null; // success
+    }
+
+    private void returnToSeller(Player seller, ItemStack item) {
+        SchedulerAdapter.runOwned(plugin, seller,
+                () -> seller.getInventory().addItem(item), () -> dropAtSpawn(item));
+    }
+
+    private void dropAtSpawn(ItemStack item) {
+        var world = Bukkit.getWorlds().get(0);
+        var spawn = world.getSpawnLocation();
+        if (SchedulerAdapter.ownsLocation(spawn)) {
+            world.dropItemNaturally(spawn, item);
+            return;
+        }
+        SchedulerAdapter.runAtLocation(plugin, spawn, () -> world.dropItemNaturally(spawn, item));
     }
 
     /** All listings for a team, newest first. */
@@ -231,13 +249,12 @@ public final class TeamMarketManager {
         toReturn.setAmount(listing.quantity());
         Player onlineSeller = Bukkit.getPlayer(listing.sellerUuid());
         if (onlineSeller != null && onlineSeller.isOnline()) {
-            onlineSeller.getInventory().addItem(toReturn);
+            returnToSeller(onlineSeller, toReturn);
             onlineSeller.sendMessage(org.bukkit.ChatColor.YELLOW
                     + "Your team market listing of " + listing.quantity() + "x "
                     + friendlyName(listing.item()) + " was cancelled by an admin.");
         } else {
-            var world = Bukkit.getWorlds().get(0);
-            world.dropItemNaturally(world.getSpawnLocation(), toReturn);
+            dropAtSpawn(toReturn);
         }
         removeListing(listing);
         return null;

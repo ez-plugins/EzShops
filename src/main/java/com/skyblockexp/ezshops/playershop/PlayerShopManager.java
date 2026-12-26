@@ -7,7 +7,6 @@ import com.skyblockexp.ezshops.shop.ShopTransactionResult;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +15,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.Bukkit;
@@ -36,6 +36,7 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.potion.PotionType;
 import org.bukkit.plugin.java.JavaPlugin;
+import com.skyblockexp.ezshops.common.SchedulerAdapter;
 
 /**
  * Coordinates player created chest shops.
@@ -64,9 +65,9 @@ public final class PlayerShopManager {
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.messages = configuration.messages();
         this.repository = Objects.requireNonNull(repository, "repository");
-        this.shopsBySign = new HashMap<>();
-        this.shopsByChest = new HashMap<>();
-        this.pendingSetups = new HashMap<>();
+        this.shopsBySign = new ConcurrentHashMap<>();
+        this.shopsByChest = new ConcurrentHashMap<>();
+        this.pendingSetups = new ConcurrentHashMap<>();
     }
 
     public void enable() {
@@ -87,10 +88,18 @@ public final class PlayerShopManager {
         Collection<PlayerShop> shops = repository.loadShops();
         for (PlayerShop shop : shops) {
             registerShop(shop);
-            refreshSign(shop);
+            refreshSignWhenOwned(shop);
         }
     }
     
+    private void refreshSignWhenOwned(PlayerShop shop) {
+        if (SchedulerAdapter.ownsLocation(shop.signLocation())) {
+            refreshSign(shop);
+            return;
+        }
+        SchedulerAdapter.runAtLocation(plugin, shop.signLocation(), () -> refreshSign(shop));
+    }
+
     private void registerShop(PlayerShop shop) {
         shopsBySign.put(repository.locationKey(shop.signLocation()), shop);
         for (Location chestLocation : shop.chestLocations()) {

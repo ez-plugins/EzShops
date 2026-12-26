@@ -81,7 +81,7 @@ public final class SellWandComponent implements PluginComponent {
             plugin.getLogger().warning("[SellWands] 'sellwand' command not found in plugin.yml; /sellwand unavailable.");
             return;
         }
-        final SellWandCommand executor = new SellWandCommand(service, this::reload);
+        final SellWandCommand executor = new SellWandCommand(plugin, service, this::reload);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
     }

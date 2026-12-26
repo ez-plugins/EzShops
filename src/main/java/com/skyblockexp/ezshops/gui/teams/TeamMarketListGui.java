@@ -99,12 +99,12 @@ public final class TeamMarketListGui {
     private final double[] priceSteps;
 
     /** Tracks open listing GUIs: playerUUID -> listing state. */
-    private final Map<UUID, State> openStates = new HashMap<>();
+    private final Map<UUID, State> openStates = new java.util.concurrent.ConcurrentHashMap<>();
     /**
      * Players whose inventory is currently being redrawn. Prevents the
      * InventoryCloseEvent (fired by openInventory) from wiping the state.
      */
-    private final Set<UUID> redrawingPlayers = new HashSet<>();
+    private final Set<UUID> redrawingPlayers = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     // ── Constructor ───────────────────────────────────────────────────────────
 

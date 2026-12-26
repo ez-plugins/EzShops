@@ -130,7 +130,8 @@ public class YmlPlayerShopRepository implements PlayerShopRepository {
             }
 
             Block signBlock = signLocation.getBlock();
-            if (!(signBlock.getState() instanceof Sign)) {
+            if (com.skyblockexp.ezshops.common.SchedulerAdapter.ownsLocation(signBlock.getLocation())
+                    && !(signBlock.getState() instanceof Sign)) {
                 continue;
             }
 
@@ -143,7 +144,7 @@ public class YmlPlayerShopRepository implements PlayerShopRepository {
     }
 
     @Override
-    public void saveShops(Map<String, PlayerShop> shopsBySign) {
+    public synchronized void saveShops(Map<String, PlayerShop> shopsBySign) {
         try {
             ensureDataFile();
         } catch (IOException ex) {

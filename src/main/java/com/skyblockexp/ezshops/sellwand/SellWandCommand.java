@@ -1,5 +1,7 @@
 package com.skyblockexp.ezshops.sellwand;
 
+import com.skyblockexp.ezshops.common.SchedulerAdapter;
+import org.bukkit.plugin.Plugin;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -19,6 +21,7 @@ import org.bukkit.inventory.ItemStack;
  */
 public final class SellWandCommand implements CommandExecutor, TabCompleter {
 
+    private final Plugin plugin;
     public static final String PERMISSION_ADMIN = "ezshops.sellwand.admin";
     static final int MAX_GIVE_AMOUNT = 64;
 
@@ -28,7 +31,8 @@ public final class SellWandCommand implements CommandExecutor, TabCompleter {
     /**
      * @param reloader reloads the configuration and returns the number of loaded wand types
      */
-    public SellWandCommand(SellWandService service, IntSupplier reloader) {
+    public SellWandCommand(Plugin plugin, SellWandService service, IntSupplier reloader) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
         this.service = Objects.requireNonNull(service, "service");
         this.reloader = Objects.requireNonNull(reloader, "reloader");
     }
@@ -76,7 +80,11 @@ public final class SellWandCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(messages.get("invalid-number", "{value}", args.length > 4 && amount != null ? args[4] : args[3]));
             return;
         }
-        giveWands(sender, target, type.get(), Math.min(amount, MAX_GIVE_AMOUNT), uses);
+        final int count = Math.min(amount, MAX_GIVE_AMOUNT);
+        final int wandUses = uses;
+        SchedulerAdapter.runOwned(plugin, target,
+                () -> giveWands(sender, target, type.get(), count, wandUses),
+                () -> sender.sendMessage(messages.get("give-failed")));
     }
 
     private void giveWands(CommandSender sender, Player target, SellWandType type, int amount, int uses) {

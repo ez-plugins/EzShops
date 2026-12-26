@@ -74,6 +74,31 @@ public final class SchedulerAdapter {
     }
 
     /**
+     * Returns whether the current thread may read the block at the location. Always true outside
+     * Folia; on Folia only the owning region thread may.
+     */
+    public static boolean ownsLocation(Location location) {
+        return !FOLIA || Bukkit.isOwnedByCurrentRegion(location);
+    }
+
+    /**
+     * Runs the task immediately when the current thread owns the entity, otherwise schedules it on
+     * the entity's thread. Outside Folia it always runs immediately.
+     *
+     * @param retired run instead of {@code task} when the entity is gone before it can be scheduled
+     *                or executed
+     */
+    public static void runOwned(Plugin plugin, Entity entity, Runnable task, Runnable retired) {
+        if (!FOLIA || Bukkit.isOwnedByCurrentRegion(entity)) {
+            task.run();
+            return;
+        }
+        if (entity.getScheduler().run(plugin, st -> task.run(), retired) == null) {
+            retired.run();
+        }
+    }
+
+    /**
      * Schedules a one-shot task on the thread that owns the region containing the given
      * location. On Folia this is the region thread (required for block access); on other
      * platforms it is the main thread.
