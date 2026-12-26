@@ -142,7 +142,8 @@ public final class MysqlPlayerShopRepository implements PlayerShopRepository {
                 if (chestLocations.isEmpty() || quantity <= 0 || price <= 0) continue;
 
                 Block signBlock = signLocation.getBlock();
-                if (!(signBlock.getState() instanceof Sign)) continue;
+                if (com.skyblockexp.ezshops.common.SchedulerAdapter.ownsLocation(signBlock.getLocation())
+                        && !(signBlock.getState() instanceof Sign)) continue;
 
                 shops.add(new PlayerShop(ownerId, signLocation, chestLocations.get(0),
                         chestLocations, item, quantity, price));

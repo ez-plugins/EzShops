@@ -99,8 +99,7 @@ public final class TeamShopComponent implements PluginComponent {
             teamsIntegration  = new TeamsIntegration(cfg);
             teamStockManager  = new TeamStockManager(plugin.getDataFolder());
             teamTreasury      = new TeamTreasury(plugin.getDataFolder(), economy);
-            teamMarketManager = new TeamMarketManager(
-                    plugin.getDataFolder(), economy, teamsIntegration, plugin.getLogger());
+            teamMarketManager = new TeamMarketManager(plugin, economy, teamsIntegration);
             teamMarketManager.onEnable();
 
             // ── GUI instances ──────────────────────────────────────────────

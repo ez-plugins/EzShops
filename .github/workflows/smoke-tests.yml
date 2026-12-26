@@ -90,9 +90,7 @@ jobs:
           - name: "Paper 1.20.4 (Java 17)"
             project: paper-j17
             java: "17"
-            economy-download: |
-              curl -fsSL "https://github.com/EssentialsX/Essentials/releases/download/2.20.1/EssentialsX-2.20.1.jar" \
-                -o server/plugins/EssentialsX.jar
+            economy: legacy
             download: |
               USER_AGENT="EzShops-CI/1.0 (https://github.com/ez-plugins/EzShops)"
               DOWNLOAD_URL=$(curl -fsSL -H "User-Agent: $USER_AGENT" "https://fill.papermc.io/v3/projects/paper/versions/1.20.4/builds" | \
@@ -101,7 +99,7 @@ jobs:
           - name: "Paper 1.21.4"
             project: paper
             java: "21"
-            economy-download: ""
+            economy: modern
             download: |
               USER_AGENT="EzShops-CI/1.0 (https://github.com/ez-plugins/EzShops)"
               DOWNLOAD_URL=$(curl -fsSL -H "User-Agent: $USER_AGENT" "https://fill.papermc.io/v3/projects/paper/versions/1.21.4/builds" | \
@@ -110,25 +108,43 @@ jobs:
           - name: "Paper 26.4 (Java 25)"
             project: paper
             java: "25"
-            economy-download: ""
+            economy: modern
             download: |
               USER_AGENT="EzShops-CI/1.0 (https://github.com/ez-plugins/EzShops)"
               DOWNLOAD_URL=$(curl -fsSL -H "User-Agent: $USER_AGENT" "https://fill.papermc.io/v3/projects/paper/versions/26.4/builds" | \
                 python3 -c "import sys,json; builds=json.load(sys.stdin); f=lambda i: ((i.get('downloads') or {}).get('server:default') or {}).get('url'); u=next((f(i) for i in builds if i.get('channel')=='STABLE' and f(i)), None) or next((f(i) for i in builds if f(i)), None); print(u or ''); raise SystemExit(0 if u else 1)")
               curl -fsSL -H "User-Agent: $USER_AGENT" "$DOWNLOAD_URL" -o server/server.jar
+          - name: "Folia 1.20.4 (Java 17)"
+            project: folia
+            java: "17"
+            economy: legacy
+            download: |
+              USER_AGENT="EzShops-CI/1.0 (https://github.com/ez-plugins/EzShops)"
+              DOWNLOAD_URL=$(curl -fsSL -H "User-Agent: $USER_AGENT" "https://fill.papermc.io/v3/projects/folia/versions/1.20.4/builds" | \
+                python3 -c "import sys,json; builds=json.load(sys.stdin); f=lambda i: ((i.get('downloads') or {}).get('server:default') or {}).get('url'); u=next((f(i) for i in builds if i.get('channel')=='STABLE' and f(i)), None) or next((f(i) for i in builds if f(i)), None); print(u or ''); raise SystemExit(0 if u else 1)")
+              curl -fsSL -H "User-Agent: $USER_AGENT" "$DOWNLOAD_URL" -o server/server.jar
           - name: "Folia 1.21.4"
             project: folia
             java: "21"
-            economy-download: ""
+            economy: modern
             download: |
               USER_AGENT="EzShops-CI/1.0 (https://github.com/ez-plugins/EzShops)"
               DOWNLOAD_URL=$(curl -fsSL -H "User-Agent: $USER_AGENT" "https://fill.papermc.io/v3/projects/folia/versions/1.21.4/builds" | \
                 python3 -c "import sys,json; builds=json.load(sys.stdin); f=lambda i: ((i.get('downloads') or {}).get('server:default') or {}).get('url'); u=next((f(i) for i in builds if i.get('channel')=='STABLE' and f(i)), None) or next((f(i) for i in builds if f(i)), None); print(u or ''); raise SystemExit(0 if u else 1)")
               curl -fsSL -H "User-Agent: $USER_AGENT" "$DOWNLOAD_URL" -o server/server.jar
+          - name: "Folia 26.3 (Java 25)"
+            project: folia
+            java: "25"
+            economy: modern
+            download: |
+              USER_AGENT="EzShops-CI/1.0 (https://github.com/ez-plugins/EzShops)"
+              DOWNLOAD_URL=$(curl -fsSL -H "User-Agent: $USER_AGENT" "https://fill.papermc.io/v3/projects/folia/versions/26.3/builds" | \
+                python3 -c "import sys,json; builds=json.load(sys.stdin); f=lambda i: ((i.get('downloads') or {}).get('server:default') or {}).get('url'); u=next((f(i) for i in builds if i.get('channel')=='STABLE' and f(i)), None) or next((f(i) for i in builds if f(i)), None); print(u or ''); raise SystemExit(0 if u else 1)")
+              curl -fsSL -H "User-Agent: $USER_AGENT" "$DOWNLOAD_URL" -o server/server.jar
           - name: "Purpur 1.21.4 (Spigot-compatible)"
             project: purpur
             java: "21"
-            economy-download: ""
+            economy: modern
             download: |
               curl -fsSL "https://api.purpurmc.org/v2/purpur/1.21.4/latest/download" \
                 -o server/server.jar
@@ -161,14 +177,39 @@ jobs:
           echo "eula=true" > server/eula.txt
           printf "server-port=25565\nonline-mode=false\n" > server/server.properties
 
+      # Vault 1.7.3 does not load on Folia; VaultUnlocked is the Folia-capable replacement.
       - name: Download Vault dependency plugin
         run: |
-          curl -fsSL "https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar" \
-            -o server/plugins/Vault.jar
+          if [ "${{ matrix.project }}" = "folia" ]; then
+            URL="https://github.com/TheNewEconomy/VaultUnlocked/releases/download/2.21.1/VaultUnlocked-2.21.1.jar"
+          else
+            URL="https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar"
+          fi
+          curl -fsSL "$URL" -o server/plugins/Vault.jar
 
-      - name: Download optional economy provider plugin
-        if: ${{ matrix.economy-download != '' }}
-        run: ${{ matrix.economy-download }}
+      - name: Download EzEconomy
+        run: |
+          curl -fsSL "https://github.com/ez-plugins/EzEconomy/releases/download/v3.4.0/ezeconomy-bukkit-3.4.0-${{ matrix.economy }}.jar" \
+            -o server/plugins/EzEconomy.jar
+
+      # A saved player shop makes startup read it back, which on Folia has to respect region threads.
+      - name: Seed a saved player shop
+        run: |
+          mkdir -p server/plugins/EzShops
+          cat > server/plugins/EzShops/player-shops.yml <<'EOF'
+          version: 1
+          shops:
+            world,0,64,0:
+              owner: 00000000-0000-0000-0000-000000000001
+              quantity: 1
+              price: 10.0
+              item:
+                ==: org.bukkit.inventory.ItemStack
+                v: 3700
+                type: STONE
+              chests:
+                - world,0,63,0
+          EOF
 
       - name: Download ${{ matrix.name }} JAR
         run: ${{ matrix.download }}
@@ -219,15 +260,15 @@ jobs:
             cat logs/latest.log
             exit 1
           fi
-          # Folia refuses to load Vault 1.7.3, so EzShops cannot be enabled there.
-          if ! grep -q "Enabling EzShops" logs/latest.log; then
-            if [ "${{ matrix.project }}" = "folia" ]; then
-              echo "::warning::EzShops was not enabled on Folia (Vault does not load); only the jar was checked."
-            else
-              echo "EzShops was never enabled"
-              cat logs/latest.log
-              exit 1
-            fi
+          if ! grep -q "EzShops plugin enabled" logs/latest.log; then
+            echo "EzShops did not finish enabling"
+            cat logs/latest.log
+            exit 1
+          fi
+          if grep -qE "Thread failed main thread check|at .*com\.skyblockexp\.ezshops" logs/latest.log; then
+            echo "EzShops raised an exception while running:"
+            cat logs/latest.log
+            exit 1
           fi
           # Any unhandled exception during onEnable would produce this line.
           if grep -q "Error occurred while enabling EzShops" logs/latest.log 2>/dev/null; then

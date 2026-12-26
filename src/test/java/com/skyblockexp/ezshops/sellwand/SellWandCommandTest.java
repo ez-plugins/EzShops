@@ -31,7 +31,7 @@ class SellWandCommandTest extends AbstractEzShopsTest {
     @BeforeEach
     void setUp() {
         service = SellWandTestSupport.service(dir, SellWandAlerts.NONE, true);
-        command = new SellWandCommand(service, () -> {
+        command = new SellWandCommand(org.mockito.Mockito.mock(org.bukkit.plugin.Plugin.class), service, () -> {
             reloads.incrementAndGet();
             return 7;
         });
