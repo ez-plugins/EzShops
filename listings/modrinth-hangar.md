@@ -2,7 +2,7 @@
 
 **EzShops** is the all-in-one shop solution for Minecraft servers, offering advanced shop menus, dynamic pricing, sign trading, player marketplaces, and seamless API integrations. Designed for Paper, Purpur, Spigot, and Bukkit (1.20.4–26.4), EzShops empowers server owners to deliver a polished, feature-rich economy experience with minimal setup.
 
-Check our latest project: [PvPIndex]([https://pvpindex.com/](https://modrinth.com/plugin/pvpindex-battle))
+Check our latest project: [PvPIndex](https://modrinth.com/plugin/pvpindex-battle)
 
 ![Ez Shops Minecraft Plugin Header](https://i.ibb.co/tMvtk3KG/ezshops-header.png)
 
@@ -19,6 +19,7 @@ Check our latest project: [PvPIndex]([https://pvpindex.com/](https://modrinth.co
 - **Full documentation:** [EzShops Docs](https://ez-plugins.github.io/EzShops)
 
 > **Note:** Vault and an economy plugin are required for currency transactions.
+> **Folia and Folia forks** (1.20.4–26.3): use [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked) instead of Vault, as Vault does not load on Folia.
 
 [Join our Discord for support & community](https://discord.gg/yWP95XfmBS)
 
