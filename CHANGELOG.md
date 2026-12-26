@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.7.0] - 2026-12-26
 
+### Fixed
+- Folia: saved player shops are no longer read from the wrong region thread at startup.
+- Folia: items given to or returned to another player are handled on that player's thread.
+
 ### Changed
 - Supported range is now stated as Minecraft 1.20.4 through 26.4 in the README, listings and release metadata.
 - `plugin.yml` `api-version` raised from `1.13` to `1.20`.

@@ -29,7 +29,8 @@
 
 ## 📦 Requirements
 - Java 17 for Minecraft 1.20.4, Java 21 for 1.20.5–1.21.x, Java 25 for 26.x ([Adoptium](https://adoptium.net/))
-- Paper / Purpur / Folia, Minecraft 1.20.4–26.4
+- Paper / Purpur, Minecraft 1.20.4–26.4
+- Folia and Folia forks, Minecraft 1.20.4–26.3; use [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked), as Vault does not load on Folia
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) + a compatible economy plugin
 - *(Optional)* [TeamsAPI ≥ 1.4.1](https://modrinth.com/plugin/teams-api) for team shop features
 
